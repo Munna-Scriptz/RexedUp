@@ -10,6 +10,9 @@ export default function TemplateStrip({
 
     return (
         <div className="strip-wrap">
+            <button className="template-picker-trigger" type="button" onClick={onOpenPicker}>
+                See all templates <span aria-hidden="true">→</span>
+            </button>
             <div className="strip-head">
                 <span className="lbl">Meme templates <span className="count">{tplList.length}/{totalCount}</span></span>
                 <input

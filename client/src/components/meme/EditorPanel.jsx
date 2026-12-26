@@ -41,15 +41,17 @@ export default function EditorPanel({
                 ))}
             </div>
 
-            <TemplateStrip
-                templates={templates}
-                totalCount={totalCount}
-                search={search}
-                onSearch={onSearch}
-                bg={bg}
-                onPickTemplate={onPickTemplate}
-                onOpenPicker={onOpenPicker}
-            />
+            {tab === "text" && (
+                <TemplateStrip
+                    templates={templates}
+                    totalCount={totalCount}
+                    search={search}
+                    onSearch={onSearch}
+                    bg={bg}
+                    onPickTemplate={onPickTemplate}
+                    onOpenPicker={onOpenPicker}
+                />
+            )}
 
             {tab === "text" && (
                 <TextTabPane

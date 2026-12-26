@@ -161,6 +161,8 @@
 
   /* template strip */
   .strip-wrap { border-bottom: 1px solid var(--line); padding: 10px 12px 8px; }
+  .template-picker-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--accent); font-size: 12px; font-weight: 600; text-align: left; }
+  .template-picker-trigger:hover { border-color: var(--accent); background: #142033; }
   .strip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
   .strip-head .count { font-family: var(--font-mono); color: var(--accent); margin-left: 6px; letter-spacing: 0; }
   .strip-head input.strip-search { width: 110px; padding: 5px 9px; font-size: 12px; border-radius: 9px; }
