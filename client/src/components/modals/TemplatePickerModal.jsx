@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Thumb } from "./EditorPrimitives.jsx";
+import { LoaderCircle } from "lucide-react";
+import { Thumb } from "../meme/EditorPrimitives.jsx";
 import { useGetMemeTemplatesQuery } from "../../api";
 import { getTemplateSlug, templatePath } from "../../lib/seo/seoMeta";
-import { LoaderCircle } from "lucide-react";
 
 export default function TemplatePickerModal({ templates, selectedId, onClose, onSelect }) {
     const [search, setSearch] = useState("");
@@ -91,7 +91,6 @@ export default function TemplatePickerModal({ templates, selectedId, onClose, on
                                 </Link>
                             </div>
                         ))}
-
                         {!visibleTemplates.length && <p className="template-modal-empty">No templates match “{search}”.</p>}
                     </div>
                     {isLoading && (

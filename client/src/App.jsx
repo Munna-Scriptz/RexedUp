@@ -8,6 +8,7 @@ import AdminLayout from './layout/AdminLayout'
 
 // ── Default pages ────────────────────────────────────────────────
 import Home from './pages/Home'
+import TemplatePage from './pages/TemplatePage'
 
 // ── Admin pages ────────────────────────────────────────────────
 import Admin from './pages/admin/Admin'
@@ -28,7 +29,7 @@ const App = () => {
       {/* ════════════════════ Public / Default Layout ════════════════════ */}
       <Route path='/' element={<LayoutOne />}>
         <Route index element={<Home />} />
-        <Route path='template/:slug' element={<Home />} />
+        <Route path='template/:slug' element={<TemplatePage />} />
       </Route>
 
       <Route path='/admin/login' element={<AdminLogin />} />

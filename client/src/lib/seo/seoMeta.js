@@ -75,6 +75,11 @@ export function templatePath(slug) {
     return `/template/${encodeURIComponent(slug)}`;
 }
 
+/** Link from a template preview page into the homepage editor with that template selected. */
+export function editorPath(slug) {
+    return `/?template=${encodeURIComponent(slug)}`;
+}
+
 export function templateUrl(slug) {
     return `${SITE_ORIGIN}${templatePath(slug)}`;
 }
@@ -271,13 +276,14 @@ export function renderTemplateSeoHtml(template, related = []) {
         .join("");
     const width = template.imageWidth ? ` width="${Number(template.imageWidth)}"` : "";
     const height = template.imageHeight ? ` height="${Number(template.imageHeight)}"` : "";
+    const editHref = escapeHtml(editorPath(template.slug));
     return `<div class="mms"><main class="wrap"><section class="seo-content">
 <h1>${escapeHtml(template.name)} Meme Template</h1>
-<img src="${escapeHtml(template.image)}" alt="${escapeHtml(template.imageAlt || `${template.name} meme template`)}"${width}${height} loading="lazy" />
+<a class="seo-template-preview" href="${editHref}" aria-label="Edit the ${escapeHtml(template.name)} template"><img src="${escapeHtml(template.image)}" alt="${escapeHtml(template.imageAlt || `${template.name} meme template`)}"${width}${height} loading="lazy" /></a>
 <p>${escapeHtml(template.seoContent?.description || template.seoDescription || "")}</p>
 <h2>How to Use This Template</h2>
 <p>${escapeHtml(template.seoContent?.howTo || "Add your own caption in the editor, drag it into place, and download a PNG or GIF.")}</p>
-<p><a class="btn primary" href="${escapeHtml(templatePath(template.slug))}">Edit the ${escapeHtml(template.name)} template</a></p>
+<p><a class="btn primary" href="${editHref}">Edit the ${escapeHtml(template.name)} template</a></p>
 <h2>Related Meme Templates</h2><ul>${relatedLinks}</ul>
 </section></main></div>`;
 }

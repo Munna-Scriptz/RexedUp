@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { HOME_SEO, templatePath } from "../../lib/seo/seoMeta";
+import { HOME_SEO, editorPath, templatePath } from "../../lib/seo/seoMeta";
 import "../../styles/seoContent.css";
 
 function TemplateLinkGrid({ templates }) {
@@ -80,6 +80,7 @@ export function HomeSeoContent({ templates = [] }) {
 
 export function TemplateSeoContent({ template, related = [] }) {
     if (!template) return null;
+    const editTo = editorPath(template.slug);
     return (
         <section className="seo-content" aria-label={`About the ${template.name} meme template`}>
             <div className="seo-card seo-template-detail">
@@ -88,11 +89,11 @@ export function TemplateSeoContent({ template, related = [] }) {
                     <p>{template.seoContent?.description || template.seoDescription}</p>
                     <h2>How to Use This Template</h2>
                     <p>{template.seoContent?.howTo || "Type your caption in the Text tab, drag it into place, and download a PNG or GIF."}</p>
-                    <Link className="btn primary" to={templatePath(template.slug)}>
+                    <Link className="btn primary" to={editTo}>
                         Edit the {template.name} template
                     </Link>
                 </div>
-                <Link className="seo-template-preview" to={templatePath(template.slug)} aria-label={`Edit the ${template.name} template`}>
+                <Link className="seo-template-preview" to={editTo} aria-label={`Edit the ${template.name} template`}>
                     <img
                         src={template.image}
                         alt={template.imageAlt || `${template.name} meme template preview`}

@@ -1,0 +1,91 @@
+import React from "react";
+import { LoaderCircle } from "lucide-react";
+import { Svg } from "./EditorPrimitives.jsx";
+import LayerChips from "./LayerChips.jsx";
+import QuickTemplateStrip from "./QuickTemplateStrip.jsx";
+
+export default function CanvasStage({
+    cvRef, mobileTxtRef, dropProps, canvasLoading, onDown, onMove, onUp,
+    S, L, dis, onTextChange, selectLayer,
+    templates, onPickTemplate, onOpenTemplatePicker,
+    onSavePng, onCopyImage, onOpenGifModal, onResetPosition, prog,
+}) {
+    return (
+        <section className="stage-col" aria-label="Canvas">
+            <div className="card stage" {...dropProps}>
+                <div className="stage-head">
+                    <div className="hint">
+                        <Svg><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" /></Svg>
+                        <span>Drag anywhere on the image to move the selected text. Pinch with two fingers to resize and rotate.</span>
+                    </div>
+                </div>
+
+                <div className="viewport relative" aria-label="Meme canvas">
+                    {canvasLoading && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-bg">
+                            <LoaderCircle className="h-7 w-7 animate-spin text-cyan-400" />
+                        </div>
+                    )}
+                    <canvas
+                        ref={cvRef}
+                        className="cv"
+                        width={1280}
+                        height={720}
+                        onPointerDown={onDown}
+                        onPointerMove={onMove}
+                        onPointerUp={onUp}
+                        onPointerCancel={onUp}
+                    />
+                </div>
+
+                <div className="mobile-text-editor">
+                    <label className="lbl" htmlFor="mobile-txt">Edit text <span className="lbl nocase">Double-tap text on the image to type</span></label>
+                    <textarea
+                        id="mobile-txt"
+                        ref={mobileTxtRef}
+                        rows={3}
+                        placeholder="Type your meme text"
+                        disabled={dis}
+                        value={L ? L.text : ""}
+                        onChange={onTextChange}
+                        className="!text-sm"
+                    />
+                    <div className="mt-1">
+                        <LayerChips compact layers={S.layers} selectedId={S.sel} onSelect={selectLayer} />
+                    </div>
+                </div>
+
+                {/* Phone-only: shared 10-template horizontal strip above actions */}
+                <div className="mobile-template-strip hidden max-[681px]:block">
+                    <QuickTemplateStrip
+                        templates={templates}
+                        bg={S.bg}
+                        onPickTemplate={onPickTemplate}
+                        onOpenPicker={onOpenTemplatePicker}
+                    />
+                </div>
+
+                <div className="actions">
+                    <button className="btn primary" type="button" onClick={onSavePng}>
+                        <Svg><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" /></Svg>Save PNG
+                    </button>
+                    <button className="btn" type="button" onClick={onCopyImage}>
+                        <Svg><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></Svg>Copy image
+                    </button>
+                    <button className="btn" type="button" onClick={onOpenGifModal}>
+                        <Svg><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M8 11v2M8 11h-1.5a1 1 0 0 0-1 1v0a1 1 0 0 0 1 1H8M12 10v4M16 10h2M16 10v4M16 12h1.5" /></Svg>Make GIF
+                    </button>
+                    <button className="btn" type="button" onClick={onResetPosition}>
+                        <Svg><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></Svg>Reset position
+                    </button>
+                </div>
+                {prog !== null && <div className="progress"><i style={{ width: prog + "%" }} /></div>}
+            </div>
+
+            <div className="card note !hidden sm:!inline-flex">
+                <Svg><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></Svg>
+                <div><b>Everything stays on your device</b>Images and text are rendered on this page and never uploaded. To post to GIPHY, make the GIF, save it, then use the upload link.</div>
+            </div>
+        </section>
+    );
+}
