@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, LockKeyhole, Shapes } from "lucide-react";
 import { useLoginMutation, useLogoutMutation } from "../../api";
+import useNoindex from "../../hooks/useNoindex";
 
 const getErrorMessage = (error) =>
     error?.data?.message ||
@@ -10,6 +11,7 @@ const getErrorMessage = (error) =>
     "Unable to sign in. Check your email and password.";
 
 const AdminLogin = () => {
+    useNoindex();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");

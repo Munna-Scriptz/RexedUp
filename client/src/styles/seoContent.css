@@ -1,0 +1,168 @@
+/* Compact SEO content sections below the editor, using the existing .mms theme tokens. */
+.mms .seo-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 26px;
+}
+.mms .seo-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.mms .seo-content h1 {
+  margin: 0 0 8px;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2vw, 26px);
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.mms .seo-content h2 {
+  margin: 0 0 10px;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.mms .seo-content h3 {
+  margin: 0 0 4px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mms .seo-content p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.mms .seo-content .btn {
+  margin-top: 14px;
+}
+.mms .seo-intro p {
+  max-width: 920px;
+}
+.mms .seo-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.mms .seo-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.mms .seo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mms .seo-steps li b {
+  display: block;
+  color: var(--fg);
+  font-size: 13px;
+}
+.mms .seo-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mms .seo-faq details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 11px;
+}
+.mms .seo-faq summary {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mms .seo-faq details p {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.mms .seo-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.mms .seo-template-link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: #000;
+  text-decoration: none;
+  transition: border-color .15s, transform .15s;
+}
+.mms .seo-template-link:hover,
+.mms .seo-template-link:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.mms .seo-template-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mms .seo-template-link span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 18px 8px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mms .seo-template-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 20px;
+}
+.mms .seo-template-preview {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: #000;
+}
+.mms .seo-template-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+}
+.mms .seo-template-copy h2 {
+  margin-top: 14px;
+}
+.mms .seo-template-copy p + p {
+  margin-top: 8px;
+}
+
+@media (max-width: 980px) {
+  .mms .seo-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mms .seo-split { grid-template-columns: minmax(0, 1fr); }
+  .mms .seo-template-detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .mms .seo-feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .mms .seo-card { padding: 14px; }
+  .mms .seo-template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

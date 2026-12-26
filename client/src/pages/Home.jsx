@@ -1,4 +1,5 @@
-import React, { useEffect, useReducer, useRef, useState } from "react";
+import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
 import { LoaderCircle, AlignLeft, AlignCenter, AlignRight, AlignVerticalJustifyStart, Copy, Trash2, AlignVerticalJustifyEnd, AlignHorizontalJustifyCenter, CaseUpper, ArrowUpToLine, Maximize2 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { DEFAULT_TEXT_POSITIONS, FONTS, GLOWS, PHRASES, STYLES, TEMPLATES } from "../data/memeTemplates.js";
@@ -7,12 +8,22 @@ import { loadFont, loadTemplateImage, newLayer, renderScene } from "../lib/meme/
 import { Slider, Svg, Thumb } from "../components/meme/EditorPrimitives.jsx";
 import TextAppearanceControls from "../components/meme/TextAppearanceControls.jsx";
 import TemplatePickerModal from "../components/meme/TemplatePickerModal.jsx";
+import { useGetMemeTemplatesQuery } from "../api";
+import { HomeSeoContent, TemplateNotFound, TemplateSeoContent } from "../components/seo/SeoContent.jsx";
+import useSeoMeta from "../hooks/useSeoMeta";
+import {
+    HOME_META, NOT_FOUND_META, getRelatedTemplates, getTemplateSeoMeta,
+    getTemplateSlug, normalizeDbTemplates, templatePath,
+} from "../lib/seo/seoMeta";
 import "../styles/memeEditor.css";
 import Navbar from "../components/common/Navbar.jsx";
 import ImageWithLoader from "../components/ui/ImageWithLoader.jsx";
 
 /* ===================================================================== */
 export default function Home() {
+    const { slug } = useParams();
+    const { data: dbTemplatesData, isLoading: dbLoading } = useGetMemeTemplatesQuery();
+    const [notFound, setNotFound] = useState(false);
     const [, force] = useReducer((n) => n + 1, 0);
     const cvRef = useRef(null), txtRef = useRef(null), mobileTxtRef = useRef(null), fileRef = useRef(null);
     const [tab, setTab] = useState("text");
@@ -33,7 +44,7 @@ export default function Home() {
         const S = {
             layers: [], sel: null, nextId: 1,
             fx: { brightness: 0, contrast: 0, saturation: 0, blur: 0, dim: 0, vignette: 0 },
-            bg: { kind: "tpl", id: "shadow", img: null },
+            bg: { kind: "tpl", id: (slug && TEMPLATES.find((t) => t.slug === slug)?.id) || "shadow", img: null },
             gifW: 480, dirty: false, guides: { x: false, y: false }, showOverlay: false,
         };
         const first = newLayer(S, { text: TEMPLATES[0].text, ...TEMPLATES[0].look });
@@ -43,6 +54,21 @@ export default function Home() {
     const r = R.current, S = r.S;
     const cur = () => S.layers.find((l) => l.id === S.sel) || null;
     const L = cur();
+
+    /* ----- public SEO templates (built-in + eligible uploaded templates) ----- */
+    const publicDbTemplates = useMemo(
+        () => normalizeDbTemplates(dbTemplatesData, new Set(TEMPLATES.map((t) => t.slug))),
+        [dbTemplatesData]
+    );
+    const builtinMatch = slug ? TEMPLATES.find((t) => t.slug === slug) : null;
+    const matchedTemplate = slug ? (builtinMatch || publicDbTemplates.find((t) => t.slug === slug)) : null;
+    const allSeoTemplates = useMemo(() => [...TEMPLATES, ...publicDbTemplates], [publicDbTemplates]);
+    const relatedTemplates = matchedTemplate ? getRelatedTemplates(matchedTemplate, TEMPLATES) : [];
+    const seoMeta = !slug ? HOME_META
+        : notFound ? NOT_FOUND_META
+        : matchedTemplate ? getTemplateSeoMeta(matchedTemplate)
+        : HOME_META;
+    useSeoMeta(seoMeta);
 
     /* ----- draw loop ----- */
     const redraw = () => { if (r.queued) return; r.queued = true; r.raf = requestAnimationFrame(frame); };
@@ -394,6 +420,26 @@ export default function Home() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    /* ----- select the template for /template/:slug (reuses the existing editor) ----- */
+    useEffect(() => {
+        if (!slug) { setNotFound(false); return; }
+        window.scrollTo(0, 0);
+        if (builtinMatch) {
+            setNotFound(false);
+            pickTemplate(builtinMatch);
+            return;
+        }
+        if (dbLoading) return;
+        const dbMatch = publicDbTemplates.find((t) => t.slug === slug);
+        if (dbMatch) {
+            setNotFound(false);
+            pickTemplate(dbMatch);
+        } else {
+            setNotFound(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [slug, dbLoading, builtinMatch?.id, publicDbTemplates]);
+
     /* ----- derived ----- */
     const q = search.trim().toLowerCase();
     const tplList = TEMPLATES.filter((t) => !q || t.name.toLowerCase().includes(q) || t.tags.some((x) => x.includes(q)));
@@ -428,6 +474,8 @@ export default function Home() {
             strip.removeEventListener("wheel", handleWheel);
         };
     }, [tplList]);
+
+    if (slug && notFound) return <TemplateNotFound />;
 
     return (
         <div className="mms">
@@ -542,18 +590,26 @@ export default function Home() {
                             </button>
                             <div className="strip" role="list">
                                 {tplList.map((t) => (
-                                    <button
-                                        key={t.id}
-                                        type="button"
-                                        role="listitem"
-                                        className="tpl"
-                                        title={t.name}
-                                        aria-pressed={S.bg.kind === "tpl" && S.bg.id === t.id}
-                                        onClick={() => pickTemplate(t)}
-                                    >
-                                        <Thumb t={t} />
-                                        <span>{t.name}</span>
-                                    </button>
+                                    <div className="tpl-item" key={t.id} role="listitem">
+                                        <button
+                                            type="button"
+                                            className="tpl"
+                                            title={t.name}
+                                            aria-pressed={S.bg.kind === "tpl" && S.bg.id === t.id}
+                                            onClick={() => pickTemplate(t)}
+                                        >
+                                            <Thumb t={t} />
+                                            <span>{t.name}</span>
+                                        </button>
+                                        <Link
+                                            className="tpl-seo-link"
+                                            to={templatePath(getTemplateSlug(t))}
+                                            title={`${t.name} template page`}
+                                            aria-label={`Open ${t.name} template page`}
+                                        >
+                                            ↗
+                                        </Link>
+                                    </div>
                                 ))}
 
                                 {!tplList.length && (
@@ -733,6 +789,12 @@ export default function Home() {
                         )}
                     </aside>
                 </div>
+
+                {slug ? (
+                    matchedTemplate && <TemplateSeoContent template={matchedTemplate} related={relatedTemplates} />
+                ) : (
+                    <HomeSeoContent templates={allSeoTemplates} />
+                )}
 
                 <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-slate-400">
                     <span>Rendered locally in your browser.</span>

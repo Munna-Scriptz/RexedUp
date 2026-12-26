@@ -28,6 +28,7 @@ const App = () => {
       {/* ════════════════════ Public / Default Layout ════════════════════ */}
       <Route path='/' element={<LayoutOne />}>
         <Route index element={<Home />} />
+        <Route path='template/:slug' element={<Home />} />
       </Route>
 
       <Route path='/admin/login' element={<AdminLogin />} />

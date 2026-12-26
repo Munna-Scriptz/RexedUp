@@ -2,8 +2,10 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import AdminNavbar from "../components/common/AdminNavbar";
 import Loader from "../components/common/Loader";
 import { useGetProfileQuery } from "../api";
+import useNoindex from "../hooks/useNoindex";
 
 const AdminLayout = () => {
+    useNoindex();
     const { data, isLoading, isError } = useGetProfileQuery();
     console.log(data)
     const { pathname } = useLocation();

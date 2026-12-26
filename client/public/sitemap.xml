@@ -2,6 +2,45 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://rexedup.vercel.app/</loc>
-    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/shadow-domain</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/eren-sea</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/jogo-whats-this</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/what-a-pain</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/im-up-next</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/nah-id-win</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/are-you-willing</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/tears-of-joy</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/yuji-blank-stare</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/me-and-my</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/this-might-be</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/an-iq-too-low</loc>
+  </url>
+  <url>
+    <loc>https://rexedup.vercel.app/template/is-he-lying</loc>
+    <lastmod>2026-10-16</lastmod>
   </url>
 </urlset>

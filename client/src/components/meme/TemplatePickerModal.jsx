@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { Thumb } from "./EditorPrimitives.jsx";
 import { useGetMemeTemplatesQuery } from "../../api";
+import { getTemplateSlug, templatePath } from "../../lib/seo/seoMeta";
 import { LoaderCircle } from "lucide-react";
 
 export default function TemplatePickerModal({ templates, selectedId, onClose, onSelect }) {
@@ -65,20 +67,29 @@ export default function TemplatePickerModal({ templates, selectedId, onClose, on
                     {isError && <p className="template-modal-status error" role="alert">Saved templates could not be loaded. Built-in templates are still available.</p>}
                     <div className="template-modal-grid" role="list" aria-label="All templates">
                         {visibleTemplates.map((template) => (
-                            <button
-                                key={template.id}
-                                className="template-modal-card"
-                                type="button"
-                                role="listitem"
-                                aria-pressed={selectedId === template.id}
-                                onClick={() => {
-                                    onSelect(template);
-                                    onClose();
-                                }}
-                            >
-                                <Thumb t={template} />
-                                <span>{template.name}</span>
-                            </button>
+                            <div className="template-modal-item" key={template.id} role="listitem">
+                                <button
+                                    className="template-modal-card"
+                                    type="button"
+                                    aria-pressed={selectedId === template.id}
+                                    onClick={() => {
+                                        onSelect(template);
+                                        onClose();
+                                    }}
+                                >
+                                    <Thumb t={template} />
+                                    <span>{template.name}</span>
+                                </button>
+                                <Link
+                                    className="tpl-seo-link"
+                                    to={templatePath(getTemplateSlug(template))}
+                                    title={`${template.name} template page`}
+                                    aria-label={`Open ${template.name} template page`}
+                                    onClick={onClose}
+                                >
+                                    ↗
+                                </Link>
+                            </div>
                         ))}
 
                         {!visibleTemplates.length && <p className="template-modal-empty">No templates match “{search}”.</p>}
