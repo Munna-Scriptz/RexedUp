@@ -22,9 +22,6 @@ export default function TemplateStrip({
                     aria-label="Search templates"
                 />
             </div>
-            <button className="template-picker-trigger" type="button" onClick={onOpenPicker}>
-                See all templates <span aria-hidden="true">→</span>
-            </button>
             <QuickTemplateStrip
                 templates={tplList}
                 bg={bg}

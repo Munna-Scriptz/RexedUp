@@ -10,7 +10,7 @@ import LayerChips from "./LayerChips.jsx";
 
 export default function TextTabPane({
     S, L, dis, txtRef, onAddLayer, onSelectLayer, onDuplicate, onDeleteLayer,
-    onSetL, onPlace, onTextChange,
+    onSelectFirstText, onSetL, onPlace, onTextChange,
 }) {
     return (
         <div className="tabpane" id="mms-pane-text" role="tabpanel" aria-labelledby="mms-tab-text">
@@ -30,11 +30,12 @@ export default function TextTabPane({
 
             <div>
                 <div className="field-head"><label className="lbl" htmlFor="txt">Text content</label><span className="lbl nocase">One line per row</span></div>
-                <textarea id="txt" ref={txtRef} rows={3} placeholder="Type your meme text" disabled={dis}
+                <textarea id="txt" ref={txtRef} rows={3} placeholder="Type your meme text"
+                    onPointerDown={onSelectFirstText} onFocus={onSelectFirstText}
                     value={L ? L.text : ""} onChange={onTextChange} />
                 <div className="row" style={{ marginTop: 8 }}>
                     {PHRASES.map((t) => (
-                        <button key={t} className="chip" type="button" onClick={() => onTextChange({ target: { value: t } })}>{t}</button>
+                        <button key={t} className="chip" type="button" onClick={() => { onSelectFirstText(); onTextChange({ target: { value: t } }); }}>{t}</button>
                     ))}
                 </div>
             </div>

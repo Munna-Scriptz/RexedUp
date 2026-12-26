@@ -3,10 +3,12 @@ import { LoaderCircle } from "lucide-react";
 import { Svg } from "./EditorPrimitives.jsx";
 import LayerChips from "./LayerChips.jsx";
 import QuickTemplateStrip from "./QuickTemplateStrip.jsx";
+import SelectionControls from "./SelectionControls.jsx";
 
 export default function CanvasStage({
     cvRef, mobileTxtRef, dropProps, canvasLoading, onDown, onMove, onUp,
-    S, L, dis, onTextChange, selectLayer,
+    S, L, onTextChange, selectLayer, onSelectFirstText, onAddLayer,
+    onEditSelected, onDeleteLayer, onResizeSelected,
     templates, onPickTemplate, onOpenTemplatePicker,
     onSavePng, onCopyImage, onOpenGifModal, onResetPosition, prog,
 }) {
@@ -16,7 +18,7 @@ export default function CanvasStage({
                 <div className="stage-head">
                     <div className="hint">
                         <Svg><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" /></Svg>
-                        <span>Drag anywhere on the image to move the selected text. Pinch with two fingers to resize and rotate.</span>
+                        <span>Tap text to edit · Drag to move · Pinch to resize</span>
                     </div>
                 </div>
 
@@ -36,23 +38,32 @@ export default function CanvasStage({
                         onPointerUp={onUp}
                         onPointerCancel={onUp}
                     />
+                    <SelectionControls
+                        canvasRef={cvRef}
+                        layer={L}
+                        onEdit={onEditSelected}
+                        onDelete={onDeleteLayer}
+                        onResize={onResizeSelected}
+                    />
                 </div>
 
                 <div className="mobile-text-editor">
-                    <label className="lbl" htmlFor="mobile-txt">Edit text <span className="lbl nocase">Double-tap text on the image to type</span></label>
+                    <label className="lbl" htmlFor="mobile-txt">Edit text <span className="lbl nocase">Tap text on the image to type</span></label>
                     <textarea
                         id="mobile-txt"
                         ref={mobileTxtRef}
                         rows={3}
                         placeholder="Type your meme text"
-                        disabled={dis}
+                        onPointerDown={onSelectFirstText} onFocus={onSelectFirstText}
                         value={L ? L.text : ""}
                         onChange={onTextChange}
                         className="!text-sm"
                     />
-                    <div className="mt-1">
-                        <LayerChips compact layers={S.layers} selectedId={S.sel} onSelect={selectLayer} />
+                    <div className="field-head !mb-0">
+                        <span className="lbl">Text layers</span>
+                        <button className="btn sm" type="button" onClick={onAddLayer}>+ Add text</button>
                     </div>
+                    <LayerChips compact layers={S.layers} selectedId={S.sel} onSelect={selectLayer} />
                 </div>
 
                 {/* Phone-only: shared 10-template horizontal strip above actions */}

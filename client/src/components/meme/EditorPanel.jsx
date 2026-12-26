@@ -16,7 +16,7 @@ export default function EditorPanel({
     templates, totalCount, search, onSearch, bg, onPickTemplate, onOpenPicker,
     S, L, dis, over, dropProps, txtRef, fileRef,
     onTextChange, onAddLayer, onSelectLayer, onDuplicate, onDeleteLayer,
-    onSetL, onPlace, onApplyLook, onFontChange,
+    onSelectFirstText, onSetL, onPlace, onApplyLook, onFontChange,
     onChooseFile, onLoadImageFile, onResetFx, onFxChange,
 }) {
     return (
@@ -56,7 +56,7 @@ export default function EditorPanel({
                     S={S} L={L} dis={dis} txtRef={txtRef}
                     onAddLayer={onAddLayer} onSelectLayer={onSelectLayer}
                     onDuplicate={onDuplicate} onDeleteLayer={onDeleteLayer}
-                    onSetL={onSetL} onPlace={onPlace} onTextChange={onTextChange}
+                    onSelectFirstText={onSelectFirstText} onSetL={onSetL} onPlace={onPlace} onTextChange={onTextChange}
                 />
             )}
             {tab === "style" && (

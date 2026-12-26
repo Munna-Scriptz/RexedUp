@@ -24,7 +24,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
             gifW: 480, dirty: false, guides: { x: false, y: false }, showOverlay: false,
         };
         const first = newLayer(S, { text: TEMPLATES[0].text, ...TEMPLATES[0].look });
-        S.layers.push(first); S.sel = first.id;
+        S.layers.push(first);
         R.current = { S, base: null, fin: null, ctx: null, raf: 0, queued: false, exporting: false, busy: false, ptrs: {}, dragging: false, lastP: null, pinch: null, fxQ: false, toastT: 0, resUrl: null, resBlob: null, lastTap: null, tapCandidate: null, baseLoadId: 0 };
     }
     const r = R.current, S = r.S;
@@ -39,6 +39,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         const cv = cvRef.current;
         if (r.exporting || !cv || !r.ctx) return;
         renderScene(r.ctx, cv.width, cv.height, { ui: true }, S, r.fin);
+        force();
     };
     const sync = () => { force(); redraw(); };
 
@@ -157,7 +158,12 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
 
     /* ----- layers ----- */
     const setL = (k, v) => { const l = cur(); if (l) { l[k] = v; sync(); } };
-    const selectLayer = (id) => { S.sel = id; sync(); };
+    const selectLayer = (id) => { S.sel = id; S.showOverlay = !!id; sync(); };
+    const resizeSelected = (factor, baseSize) => {
+        const c = cur(); if (!c) return;
+        c.size = Math.max(3, Math.min(40, baseSize * factor));
+        S.dirty = true; sync();
+    };
     const focusTextEditor = () => {
         const editor = window.matchMedia("(max-width: 680px)").matches ? mobileTxtRef.current : txtRef.current;
         if (!editor) return;
@@ -181,16 +187,19 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
                 }
                 : {};
         const l = newLayer(S, { ...inheritedStyle, text: "NEW TEXT", x: .5, y: .5, rot: 0, align: "center" });
-        S.layers.push(l); S.sel = l.id; S.dirty = true; sync();
+        S.layers.push(l); S.sel = l.id; S.showOverlay = true; S.dirty = true; sync();
         loadFont(l.font, redraw);
-        setTimeout(() => { if (txtRef.current) { txtRef.current.focus(); txtRef.current.select(); } }, 0);
+        setTimeout(() => {
+            const ed = window.matchMedia("(max-width: 680px)").matches ? mobileTxtRef.current : txtRef.current;
+            if (ed) { ed.focus(); ed.select(); }
+        }, 0);
     };
     const deleteLayer = () => {
         const c = cur(); if (!c) return;
         S.layers = S.layers.filter((x) => x !== c);
-        S.sel = S.layers.length ? S.layers[S.layers.length - 1].id : null; sync();
+        S.sel = S.layers.length ? S.layers[S.layers.length - 1].id : null; S.showOverlay = !!S.sel; sync();
     };
-    const duplicate = () => { const c = cur(); if (!c) return; const d = newLayer(S, c); d.y = Math.min(.95, c.y + .08); d.x = Math.min(.95, c.x + .02); S.layers.push(d); S.sel = d.id; sync(); };
+    const duplicate = () => { const c = cur(); if (!c) return; const d = newLayer(S, c); d.y = Math.min(.95, c.y + .08); d.x = Math.min(.95, c.x + .02); S.layers.push(d); S.sel = d.id; S.showOverlay = true; sync(); };
     const place = (p) => {
         const c = cur(); if (!c) return;
         if (p === "top") c.y = .14; else if (p === "middle") c.y = .5; else if (p === "bottom") c.y = .84; else c.x = .5;
@@ -230,19 +239,21 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
             S.layers.push(layer);
             loadFont(layer.font, redraw);
         }
-        S.sel = S.layers[0]?.id ?? null;
+        S.sel = null;
+        S.showOverlay = false;
         S.dirty = false;
         rebuildBase(); force();
     };
     const surprise = () => {
         const t = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
-        let c = cur(); if (!c) { addLayer(); c = cur(); }
         S.dirty = false; pickTemplate(t);
-        c = cur();
-        c.glow = GLOWS[Math.floor(Math.random() * GLOWS.length)];
-        c.style = STYLES[Math.floor(Math.random() * STYLES.length)][0];
-        c.font = FONTS[Math.floor(Math.random() * (FONTS.length - 1))][0]; loadFont(c.font, redraw);
-        c.text = PHRASES[Math.floor(Math.random() * PHRASES.length)]; sync();
+        const c = S.layers[S.layers.length - 1];
+        if (c) {
+            c.glow = GLOWS[Math.floor(Math.random() * GLOWS.length)];
+            c.style = STYLES[Math.floor(Math.random() * STYLES.length)][0];
+            c.font = FONTS[Math.floor(Math.random() * (FONTS.length - 1))][0]; loadFont(c.font, redraw);
+            c.text = PHRASES[Math.floor(Math.random() * PHRASES.length)]; sync();
+        }
     };
     const loadImageFile = (file) => {
         if (!file || !/^image\//.test(file.type)) { toast("That file is not an image."); return; }
@@ -276,6 +287,10 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         e.preventDefault();
         const p = pt(e);
         const h = hit(p);
+        if (!h) {
+            S.sel = null; S.showOverlay = false; sync();
+            return;
+        }
         const now = Date.now();
         const lastTap = r.lastTap;
         if (e.pointerType === "touch" && h && lastTap && lastTap.layerId === h.id && now - lastTap.time < 400 && Math.hypot(p.cx - lastTap.x, p.cy - lastTap.y) < 32) {
@@ -333,7 +348,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         delete r.ptrs[e.pointerId];
         const n = Object.keys(r.ptrs).length;
         if (n < 2) r.pinch = null;
-        if (n === 0) { r.dragging = false; e.currentTarget.classList.remove("dragging"); S.guides = { x: false, y: false }; S.showOverlay = false; redraw(); }
+        if (n === 0) { r.dragging = false; e.currentTarget.classList.remove("dragging"); S.guides = { x: false, y: false }; redraw(); }
         else if (n === 1) { r.lastTap = null; r.tapCandidate = null; r.lastP = r.ptrs[Object.keys(r.ptrs)[0]]; r.dragging = true; }
     };
 
@@ -374,7 +389,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         canvasLoading, prog, result, closeResult, openResult, toastMsg, toastOn,
         stillBlob, saveBlob, copyBlob, makeGIF,
         sync, redraw, force, applyFx, queueFx,
-        setL, selectLayer, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
+        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
         pickTemplate, surprise, loadImageFile, onDown, onMove, onUp,
     };
 }

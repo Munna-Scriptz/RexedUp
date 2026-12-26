@@ -30,7 +30,7 @@ export default function Home() {
         canvasLoading, prog, result, closeResult, openResult, toastMsg, toastOn,
         stillBlob, saveBlob, copyBlob, makeGIF,
         sync, redraw, applyFx, queueFx,
-        setL, selectLayer, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
+        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
         pickTemplate, surprise, loadImageFile, onDown, onMove, onUp,
     } = editor;
 
@@ -60,6 +60,9 @@ export default function Home() {
         const c = cur();
         if (c) { c.text = e.target.value; S.dirty = true; sync(); }
     };
+    const onSelectFirstText = () => {
+        if (!S.sel && S.layers.length) selectLayer(S.layers[0].id);
+    };
     const onFontChange = (font) => {
         const c = cur();
         if (c) { c.font = font; loadFont(font, redraw); sync(); }
@@ -86,9 +89,13 @@ export default function Home() {
                         onUp={onUp}
                         S={S}
                         L={L}
-                        dis={dis}
                         onTextChange={onTextChange}
                         selectLayer={selectLayer}
+                        onSelectFirstText={onSelectFirstText}
+                        onAddLayer={addLayer}
+                        onEditSelected={() => { setTab("text"); setTimeout(() => focusTextEditor(), 0); }}
+                        onDeleteLayer={deleteLayer}
+                        onResizeSelected={resizeSelected}
                         templates={builtinTemplates}
                         onPickTemplate={pickTemplate}
                         onOpenTemplatePicker={() => setTemplatePickerOpen(true)}
@@ -122,6 +129,7 @@ export default function Home() {
                         txtRef={txtRef}
                         fileRef={fileRef}
                         onTextChange={onTextChange}
+                        onSelectFirstText={onSelectFirstText}
                         onAddLayer={addLayer}
                         onSelectLayer={selectLayer}
                         onDuplicate={duplicate}
