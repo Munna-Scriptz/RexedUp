@@ -21,7 +21,7 @@ const TemplateUploadForm = ({ mode = "publish" }) => {
     const editor = useMemeEditor({ startBlank: true });
     const {
         cvRef, txtRef, mobileTxtRef, fileRef, S, L, dis, over, dropProps,
-        sync, redraw, setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, place,
+        cleanImageDataUrl, sync, redraw, setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, place,
         loadImageFile, onDown, onMove, onUp, onFxChange, onResetFx, applyLook,
     } = editor;
 
@@ -55,10 +55,6 @@ const TemplateUploadForm = ({ mode = "publish" }) => {
         setError("");
         setSuccess("");
         setPublishedSlug("");
-        if (!cvRef.current) {
-            setError("The meme canvas is not ready.");
-            return;
-        }
         if (S.bg.kind === "blank") {
             setError("Choose a meme image first.");
             return;
@@ -72,6 +68,13 @@ const TemplateUploadForm = ({ mode = "publish" }) => {
             return;
         }
 
+        /* Publish only the clean background image; text layers are stored separately so they stay editable and movable. */
+        const imageDataUrl = cleanImageDataUrl("image/jpeg", 0.9);
+        if (!imageDataUrl) {
+            setError("The meme canvas is not ready.");
+            return;
+        }
+
         const firstLayer = S.layers[0];
         const template = {
             name: name.trim(),
@@ -80,7 +83,7 @@ const TemplateUploadForm = ({ mode = "publish" }) => {
             instagram: instagram.trim(),
             tiktok: tiktok.trim(),
             tags: isAdmin ? tags.split(",").map((tag) => tag.trim()).filter(Boolean) : [],
-            imageDataUrl: cvRef.current.toDataURL("image/jpeg", 0.9),
+            imageDataUrl,
             text: firstLayer.text,
             texts: S.layers.map(({ id: _layerId, _b, ...layer }) => layer),
             look: {

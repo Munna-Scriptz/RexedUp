@@ -27,7 +27,6 @@ export const STYLES = [
     ["impact", "Impact Meme"], ["threeD", "3D Text"],
     ["retro", "Retro Arcade"], ["sticker", "Sticker"], ["outline", "Outline"],
 ];
-export const PHRASES = ["HELL YEAH", "sybau", "Did you say potential", "wtf...\nis this?", "Nah, I'd win", "BRUH", "Absolute Cinema 🖐️🗿🤚", "With this treasure...", "What a\n larp"];
 export const TEXT_SWATCHES = [
     "#ffffff", "#000000", "#ef4444", "#22c55e", "#3b82f6", "#facc15",
     "#f97316", "#a855f7", "#ec4899", "#06b6d4", "#84cc16", "#94a3b8",

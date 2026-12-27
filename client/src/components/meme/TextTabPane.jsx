@@ -4,13 +4,13 @@ import {
     AlignVerticalJustifyEnd, AlignHorizontalJustifyCenter, CaseUpper,
     ArrowUpToLine, Maximize2,
 } from "lucide-react";
-import { PHRASES } from "../../data/memeTemplates.js";
 import { Slider } from "./EditorPrimitives.jsx";
 import LayerChips from "./LayerChips.jsx";
+import TextAppearanceControls from "./TextAppearanceControls.jsx";
 
 export default function TextTabPane({
     S, L, txtRef, onAddLayer, onSelectLayer, onDeleteLayer,
-    onSelectFirstText, onSetL, onPlace, onTextChange,
+    onSelectFirstText, onSetL, onFontChange, onPlace, onTextChange,
 }) {
     /* Controls stay enabled whenever at least one text layer exists; using one auto-selects it. */
     const dis = S.layers.length === 0;
@@ -28,12 +28,16 @@ export default function TextTabPane({
                 <textarea id="txt" ref={txtRef} rows={3} placeholder="Type your meme text"
                     onPointerDown={onSelectFirstText} onFocus={onSelectFirstText}
                     value={active ? active.text : ""} onChange={onTextChange} />
-                <div className="row" style={{ marginTop: 8 }}>
-                    {PHRASES.map((t) => (
-                        <button key={t} className="chip" type="button" onClick={() => { onSelectFirstText(); onTextChange({ target: { value: t } }); }}>{t}</button>
-                    ))}
-                </div>
             </div>
+
+            <TextAppearanceControls
+                layer={active}
+                hasLayers={!dis}
+                onSelectFirstText={onSelectFirstText}
+                onChange={onSetL}
+                onFontChange={onFontChange}
+                idPrefix="home-text"
+            />
 
             <div className="sliders">
                 <Slider id="size" label="Size" val={active ? active.size : 0} unit="%" min={3} max={40} step={0.5} disabled={dis} onChange={(v) => onSetL("size", v)} />

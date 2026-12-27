@@ -69,7 +69,8 @@ export default function EditorPanel({
                     S={S} L={L} dis={dis} txtRef={txtRef}
                     onAddLayer={onAddLayer} onSelectLayer={onSelectLayer}
                     onDeleteLayer={onDeleteLayer}
-                    onSelectFirstText={onSelectFirstText} onSetL={onSetL} onPlace={onPlace} onTextChange={onTextChange}
+                    onSelectFirstText={onSelectFirstText} onSetL={onSetL} onFontChange={onFontChange}
+                    onPlace={onPlace} onTextChange={onTextChange}
                 />
             )}
             {tab === "style" && (

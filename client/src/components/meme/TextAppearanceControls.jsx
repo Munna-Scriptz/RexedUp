@@ -69,11 +69,10 @@ export default function TextAppearanceControls({ layer, hasLayers = true, onSele
             </section>
 
             <section>
-                <div className="field-head"><span className="lbl">Font</span></div>
+                <div className="field-head"><span className="lbl">Text Font</span></div>
                 <div className="meme-font-grid">
                     <button
                         type="button"
-                        className="meme-default-choice"
                         aria-pressed={!!layer && layer.font === DEFAULT_FONT}
                         disabled={disabled}
                         onClick={() => updateFont(DEFAULT_FONT)}
@@ -95,11 +94,6 @@ export default function TextAppearanceControls({ layer, hasLayers = true, onSele
                     ))}
                 </div>
             </section>
-
-            <div className="meme-color-grid">
-                {colorControl("glow", "Effect color", "#06b6d4")}
-                {colorControl("strokeColor", "Stroke color", "#000000")}
-            </div>
 
             <section>
                 <div className="field-head"><span className="lbl">Text colors</span></div>
@@ -137,6 +131,12 @@ export default function TextAppearanceControls({ layer, hasLayers = true, onSele
                     ))}
                 </div>
             </section>
+            
+            <div className="meme-color-grid">
+                {colorControl("glow", "Effect color", "#06b6d4")}
+                {colorControl("strokeColor", "Stroke color", "#000000")}
+            </div>
+
 
             <Slider
                 id={`${idPrefix}-stroke-width-style`}

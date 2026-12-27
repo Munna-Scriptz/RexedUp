@@ -4,6 +4,7 @@ import { encodeGIF } from "../lib/meme/gifEncoder.js";
 import { loadFont, loadTemplateImage, newLayer, renderScene } from "../lib/meme/canvasEngine.js";
 
 const LOOK_KEYS = new Set(["style", "color", "font", "glow", "strength", "strokeColor", "strokeOpacity", "strokeWidth", "highlightLast", "size"]);
+const TEXT_CONFIG_KEYS = ["style", "font", "color", "glow", "strength", "strokeColor", "strokeOpacity", "strokeWidth", "size", "opacity", "spacing", "align", "allCaps", "shrinkAbove", "fit", "highlightLast"];
 
 /** Canvas engine state and editor callbacks. UI sections consume these via props. */
 export default function useMemeEditor({ initialTemplateId, startBlank = false } = {}) {
@@ -137,6 +138,11 @@ export default function useMemeEditor({ initialTemplateId, startBlank = false } 
         r.resUrl = URL.createObjectURL(blob); r.resBlob = blob;
         setResult({ url: r.resUrl, name, blob, meta: meta || (name + " · " + (blob.size / 1024).toFixed(0) + " KB") });
     };
+    /* Text-free background (picture + adjustments only) for publishing an editable template. */
+    const cleanImageDataUrl = (type = "image/jpeg", quality = 0.9) => {
+        if (!r.fin || !r.fin.width || !r.fin.height) return "";
+        return r.fin.toDataURL(type, quality);
+    };
     const stillBlob = () => {
         const cv = cvRef.current, c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height;
         renderScene(c.getContext("2d"), c.width, c.height, { ui: false }, S, r.fin);
@@ -197,15 +203,23 @@ export default function useMemeEditor({ initialTemplateId, startBlank = false } 
         editor.setSelectionRange(editor.value.length, editor.value.length);
     };
     const addLayer = () => {
-        /* New text always starts with the default look, default font and unchecked text options. */
+        /* New text inherits the current text's configuration, with a fresh default position. */
+        const source = cur() || S.layers[S.layers.length - 1] || null;
+        const config = {};
+        if (source) {
+            for (const k of TEXT_CONFIG_KEYS) {
+                if (source[k] !== undefined) config[k] = source[k];
+            }
+        }
         const l = newLayer(S, {
             text: "New text",
             style: "plain", font: "Inter", color: "#ffffff", glow: "#06b6d4", strength: 80,
             strokeColor: "#000000", strokeOpacity: 100, strokeWidth: 0,
-            size: 14, opacity: 100, spacing: 0, rot: 0, align: "center", x: .5, y: .5,
+            size: 14, opacity: 100, spacing: 0, rot: 0, align: "center",
             allCaps: false, shrinkAbove: false, fit: false, highlightLast: null,
+            ...config,
         });
-        S.layers.push(l); S.sel = l.id; S.showOverlay = true; S.dirty = true; S.activeLook = null; sync();
+        S.layers.push(l); S.sel = l.id; S.showOverlay = true; S.dirty = true; sync();
         loadFont(l.font, redraw);
         setTimeout(() => {
             const ed = window.matchMedia("(max-width: 680px)").matches ? mobileTxtRef.current : txtRef.current;
@@ -416,7 +430,7 @@ export default function useMemeEditor({ initialTemplateId, startBlank = false } 
     return {
         cvRef, txtRef, mobileTxtRef, fileRef, S, L, dis, cur, over, dropProps,
         canvasLoading, prog, result, closeResult, openResult, toastMsg, toastOn,
-        stillBlob, saveBlob, copyBlob, makeGIF,
+        cleanImageDataUrl, stillBlob, saveBlob, copyBlob, makeGIF,
         sync, redraw, force, applyFx, queueFx, onFxChange, onResetFx,
         setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, place, resetPosition, applyLook,
         pickTemplate, loadImageFile, onDown, onMove, onUp,
