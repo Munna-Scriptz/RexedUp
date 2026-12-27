@@ -11,6 +11,30 @@ const memeTemplateSchema = new mongoose.Schema({
         type: [String],
         default: [],
     },
+    description: {
+        type: String,
+        default: "",
+        trim: true,
+        maxlength: 300,
+    },
+    creatorName: {
+        type: String,
+        default: "Anonymous",
+        trim: true,
+        maxlength: 60,
+    },
+    instagram: {
+        type: String,
+        default: "",
+        trim: true,
+        maxlength: 120,
+    },
+    tiktok: {
+        type: String,
+        default: "",
+        trim: true,
+        maxlength: 120,
+    },
     image: {
         type: String,
         required: true,

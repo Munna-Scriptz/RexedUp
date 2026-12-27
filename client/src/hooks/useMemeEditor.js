@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { DEFAULT_TEXT_POSITIONS, FONTS, GLOWS, PHRASES, STYLES, TEMPLATES } from "../data/memeTemplates.js";
+import { DEFAULT_TEXT_POSITIONS, FONTS, TEMPLATES } from "../data/memeTemplates.js";
 import { encodeGIF } from "../lib/meme/gifEncoder.js";
 import { loadFont, loadTemplateImage, newLayer, renderScene } from "../lib/meme/canvasEngine.js";
 
@@ -244,17 +244,6 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         S.dirty = false;
         rebuildBase(); force();
     };
-    const surprise = () => {
-        const t = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
-        S.dirty = false; pickTemplate(t);
-        const c = S.layers[S.layers.length - 1];
-        if (c) {
-            c.glow = GLOWS[Math.floor(Math.random() * GLOWS.length)];
-            c.style = STYLES[Math.floor(Math.random() * STYLES.length)][0];
-            c.font = FONTS[Math.floor(Math.random() * (FONTS.length - 1))][0]; loadFont(c.font, redraw);
-            c.text = PHRASES[Math.floor(Math.random() * PHRASES.length)]; sync();
-        }
-    };
     const loadImageFile = (file) => {
         if (!file || !/^image\//.test(file.type)) { toast("That file is not an image."); return; }
         const loadId = ++r.baseLoadId;
@@ -390,6 +379,6 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         stillBlob, saveBlob, copyBlob, makeGIF,
         sync, redraw, force, applyFx, queueFx,
         setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
-        pickTemplate, surprise, loadImageFile, onDown, onMove, onUp,
+        pickTemplate, loadImageFile, onDown, onMove, onUp,
     };
 }

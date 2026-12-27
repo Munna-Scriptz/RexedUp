@@ -5,11 +5,35 @@ const resHandler = require("../utils/resHandler");
 const { cloudDelete } = require("../services/cloudUpload");
 const cloudinary = require('cloudinary').v2;
 
+function cleanSocial(raw, platform) {
+    if (raw === undefined || raw === null || raw === "") return "";
+    if (typeof raw !== "string") throw new AppError(`${platform} must be text`, 400);
+    const value = raw.trim();
+    if (!value) return "";
+    if (value.length > 120) throw new AppError(`${platform} link is too long`, 400);
+    if (/^https?:\/\//i.test(value)) {
+        const host = platform === "Instagram" ? "(?:www\\.)?instagram\\.com" : "(?:www\\.)?tiktok\\.com";
+        if (!new RegExp(`^https://${host}/`, "i").test(value)) {
+            throw new AppError(`Enter a valid ${platform} handle or link`, 400);
+        }
+        return value;
+    }
+    const handle = value.replace(/^@+/, "");
+    if (!/^[A-Za-z0-9._]{1,40}$/.test(handle)) throw new AppError(`Enter a valid ${platform} handle or link`, 400);
+    return handle;
+}
+
 const uploadTemplate = AsyncHandler(async (req, res) => {
-    const { name, tags, imageDataUrl, text, texts, look, size, textPositions, allCaps, shrinkAbove, textAlignment } = req.body;
+    const { name, tags, description, creatorName, instagram, tiktok, imageDataUrl, text, texts, look, size, textPositions, allCaps, shrinkAbove, textAlignment } = req.body;
 
     if (typeof name !== "string" || !name.trim()) throw new AppError("Meme name is required", 400);
     if (name.trim().length > 100) throw new AppError("Meme name must be 100 characters or fewer", 400);
+    if (description !== undefined && description !== null && typeof description !== "string") throw new AppError("Description must be text", 400);
+    if (typeof description === "string" && description.trim().length > 300) throw new AppError("Description must be 300 characters or fewer", 400);
+    if (creatorName !== undefined && creatorName !== null && typeof creatorName !== "string") throw new AppError("Name must be text", 400);
+    if (typeof creatorName === "string" && creatorName.trim().length > 60) throw new AppError("Name must be 60 characters or fewer", 400);
+    const cleanInstagram = cleanSocial(instagram, "Instagram");
+    const cleanTiktok = cleanSocial(tiktok, "TikTok");
     if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === "string")) throw new AppError("Tags must be a list of text values", 400);
     if (typeof imageDataUrl !== "string" || !/^data:image\/(?:png|jpe?g|webp);base64,/.test(imageDataUrl)) {
         throw new AppError("Choose a PNG, JPG, or WebP meme image", 400);
@@ -28,6 +52,10 @@ const uploadTemplate = AsyncHandler(async (req, res) => {
         const template = await memeTemplateSchema.create({
             name: name.trim(),
             tags: [...new Set(tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean))],
+            description: typeof description === "string" ? description.trim() : "",
+            creatorName: typeof creatorName === "string" && creatorName.trim() ? creatorName.trim() : "Anonymous",
+            instagram: cleanInstagram,
+            tiktok: cleanTiktok,
             image: imageResult.secure_url,
             text: typeof text === "string" ? text : "",
             texts,

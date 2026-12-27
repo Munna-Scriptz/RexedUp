@@ -131,13 +131,12 @@ Most meme generators make you create an account, upload your image to someone el
 
 - **12 built-in templates** — anime, manga, reaction and TikTok-style layouts, ready to edit.
 - **Template search** — filter by name or tag. The horizontal strip also responds to mouse-wheel scrolling.
-- **“Surprise me”** — instantly rolls a random template, font, effect, color and caption.
+- **Publish meme** — anyone can upload their own template with a meme name, optional description, optional creator name (defaults to Anonymous), and optional Instagram/TikTok handle, no account needed (`/publish`). Admins have a separate `/admin/upload` page with tags.
 - **Multiple text layers** — add, duplicate, delete and switch between as many layers as you need.
 - **Direct manipulation** — drag text anywhere on the canvas with pointer events.
 - **Two-finger gestures** — pinch to resize and rotate layers on touch devices.
 - **Double-tap to edit** — jump straight into the text field on mobile.
 - **Smart positioning** — center-snap guides, top/middle/bottom placement and one-click reset.
-- **Position helper** — click the canvas to capture exact `textPositions` coordinates for new templates.
 - **Auto-fit** — text shrinks to stay inside the image instead of overflowing.
 - **Live preview** — every change redraws through a throttled `requestAnimationFrame` loop, so what you see is exactly what exports.
 

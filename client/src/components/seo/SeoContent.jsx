@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { HOME_SEO, editorPath, templatePath } from "../../lib/seo/seoMeta";
+import { HOME_SEO, editorPath, socialLink, templatePath } from "../../lib/seo/seoMeta";
 import "../../styles/seoContent.css";
 
 function TemplateLinkGrid({ templates }) {
@@ -87,6 +87,17 @@ export function TemplateSeoContent({ template, related = [] }) {
                 <div className="seo-template-copy">
                     <h1>{template.name} Meme Template</h1>
                     <p>{template.seoContent?.description || template.seoDescription}</p>
+                    {template.isDbTemplate && (
+                        <div className="seo-template-credit">
+                            <span>Published by {template.creatorName || "Anonymous"}</span>
+                            {socialLink(template.instagram, "instagram") && (
+                                <a href={socialLink(template.instagram, "instagram")} target="_blank" rel="noopener noreferrer">Instagram</a>
+                            )}
+                            {socialLink(template.tiktok, "tiktok") && (
+                                <a href={socialLink(template.tiktok, "tiktok")} target="_blank" rel="noopener noreferrer">TikTok</a>
+                            )}
+                        </div>
+                    )}
                     <h2>How to Use This Template</h2>
                     <p>{template.seoContent?.howTo || "Type your caption in the Text tab, drag it into place, and download a PNG or GIF."}</p>
                     <Link className="btn primary" to={editTo}>

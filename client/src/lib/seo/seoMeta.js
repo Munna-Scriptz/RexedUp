@@ -102,6 +102,32 @@ function shortIdSuffix(id) {
     return String(id ?? "").replace(/[^a-zA-Z0-9]/g, "").slice(-6).toLowerCase() || "meme";
 }
 
+/** Resolve the same collision-free slug used by the sitemap and template pages. */
+export function getDbTemplateSlug(raw, reservedSlugs = new Set()) {
+    const base = slugify(raw?.name);
+    const suffix = shortIdSuffix(raw?._id || raw?.id);
+    let slug = base;
+    if (reservedSlugs.has(slug)) slug = `${base}-${suffix}`;
+    let n = 2;
+    while (reservedSlugs.has(slug)) slug = `${base}-${suffix}-${n++}`;
+    return slug;
+}
+
+/** Build a safe Instagram or TikTok link from a handle or platform URL. */
+export function socialLink(value, platform) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
+    if (/^https:\/\//i.test(raw)) {
+        const host = platform === "instagram" ? "^(?:www\\.)?instagram\\.com\\/" : "^(?:www\\.)?tiktok\\.com\\/";
+        return new RegExp(host, "i").test(raw.slice(8)) ? raw : "";
+    }
+    const handle = raw.replace(/^@+/, "");
+    if (!/^[A-Za-z0-9._]{1,40}$/.test(handle)) return "";
+    return platform === "instagram"
+        ? `https://instagram.com/${encodeURIComponent(handle)}`
+        : `https://tiktok.com/@${encodeURIComponent(handle)}`;
+}
+
 /* Only public fields from GET /memes/templates are kept. */
 export function normalizeDbTemplates(payload, reservedSlugs = new Set()) {
     const rawList = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
@@ -115,13 +141,7 @@ export function normalizeDbTemplates(payload, reservedSlugs = new Set()) {
         if (!name || !image) continue;
 
         const id = String(raw._id || raw.id || "");
-        const base = slugify(name);
-        let slug = base;
-        if (used.has(slug)) slug = `${base}-${shortIdSuffix(id)}`;
-        let suffix = 2;
-        while (used.has(slug)) {
-            slug = `${base}-${shortIdSuffix(id)}-${suffix++}`;
-        }
+        const slug = getDbTemplateSlug({ ...raw, _id: id }, used);
         used.add(slug);
 
         const tags = Array.isArray(raw.tags) ? raw.tags.map((x) => String(x).trim().toLowerCase()).filter(Boolean).slice(0, 10) : [];
@@ -142,9 +162,15 @@ export function normalizeDbTemplates(payload, reservedSlugs = new Set()) {
             seoTitle: `${name} Meme Template | RexedUp`,
             seoDescription: `Customize the ${name} meme template for free on RexedUp. Add your own text, drag it into place, and download a PNG or GIF — no account needed.`,
             seoContent: {
-                description: `A community-uploaded meme template titled "${name}"${tags.length ? `, tagged with ${tags.slice(0, 4).join(", ")}` : ""}, ready to edit in your browser.`,
+                description: typeof raw.description === "string" && raw.description.trim()
+                    ? raw.description.trim().slice(0, 300)
+                    : `A community-uploaded meme template titled "${name}"${tags.length ? `, tagged with ${tags.slice(0, 4).join(", ")}` : ""}, ready to edit in your browser.`,
                 howTo: "Type in the Text tab, drag the caption wherever you want it, choose a font and effect in the Style tab, then save a PNG or GIF.",
             },
+            description: typeof raw.description === "string" ? raw.description.trim().slice(0, 300) : "",
+            creatorName: typeof raw.creatorName === "string" && raw.creatorName.trim() ? raw.creatorName.trim().slice(0, 60) : "Anonymous",
+            instagram: typeof raw.instagram === "string" ? raw.instagram.trim() : "",
+            tiktok: typeof raw.tiktok === "string" ? raw.tiktok.trim() : "",
             tags,
             text,
             texts,
@@ -243,6 +269,15 @@ export const NOT_FOUND_META = {
     title: "Template Not Found | RexedUp",
     description: "That meme template could not be found on RexedUp. Browse the free online meme generator and available anime templates instead.",
     url: HOME_URL,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: "RexedUp free online anime meme generator",
+    robots: "noindex, follow",
+};
+
+export const PUBLISH_META = {
+    title: "Publish a Meme Template | RexedUp",
+    description: "Upload your own meme template to RexedUp, add a name and description, and share it with the community. No account required.",
+    url: `${SITE_ORIGIN}/publish`,
     image: DEFAULT_OG_IMAGE,
     imageAlt: "RexedUp free online anime meme generator",
     robots: "noindex, follow",

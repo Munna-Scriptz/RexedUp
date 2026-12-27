@@ -31,7 +31,7 @@ export default function Home() {
         stillBlob, saveBlob, copyBlob, makeGIF,
         sync, redraw, applyFx, queueFx,
         setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
-        pickTemplate, surprise, loadImageFile, onDown, onMove, onUp,
+        pickTemplate, loadImageFile, onDown, onMove, onUp,
     } = editor;
 
     const [tab, setTab] = useState("text");
@@ -75,7 +75,7 @@ export default function Home() {
 
     return (
         <div className="mms">
-            <Navbar surprise={surprise} />
+            <Navbar />
 
             <main className="wrap">
                 <div className="app">

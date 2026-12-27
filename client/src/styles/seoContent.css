@@ -155,6 +155,23 @@
 .mms .seo-template-copy p + p {
   margin-top: 8px;
 }
+.mms .seo-template-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mms .seo-template-credit a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.mms .seo-template-credit a:hover {
+  text-decoration: underline;
+}
 
 @media (max-width: 980px) {
   .mms .seo-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
