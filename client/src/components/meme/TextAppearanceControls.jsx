@@ -1,9 +1,18 @@
-import { FONTS, GLOWS, STYLES } from "../../data/memeTemplates";
+import { useRef } from "react";
+import { Ban, Palette } from "lucide-react";
+import { FONTS, STYLES, TEXT_SWATCHES } from "../../data/memeTemplates";
 import { Slider } from "./EditorPrimitives";
 
-export default function TextAppearanceControls({ layer, onChange, onFontChange, idPrefix }) {
-    const disabled = !layer;
+const DEFAULT_STYLE = "plain";
+const DEFAULT_FONT = "Inter";
+
+export default function TextAppearanceControls({ layer, hasLayers = true, onSelectFirstText, onChange, onFontChange, idPrefix }) {
+    const pickerRef = useRef(null);
+    const disabled = !hasLayers;
     const value = (key, fallback) => layer?.[key] ?? fallback;
+    const ensureLayer = () => { if (!layer) onSelectFirstText?.(); };
+    const update = (key, val) => { ensureLayer(); onChange(key, val); };
+    const updateFont = (font) => { ensureLayer(); onFontChange(font); };
     const colorControl = (key, label, fallback) => (
         <div key={key}>
             <div className="field-head">
@@ -15,7 +24,7 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
                     type="color"
                     value={value(key, fallback)}
                     disabled={disabled}
-                    onChange={(event) => onChange(key, event.target.value)}
+                    onChange={(event) => update(key, event.target.value)}
                 />
                 <span>{value(key, fallback)}</span>
             </div>
@@ -27,14 +36,24 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
             <section>
                 <div className="field-head"><span className="lbl">Text effects</span></div>
                 <div className="meme-style-grid">
+                    <button
+                        type="button"
+                        className="meme-style-choice meme-default-choice"
+                        aria-pressed={!!layer && layer.style === DEFAULT_STYLE}
+                        disabled={disabled}
+                        onClick={() => update("style", DEFAULT_STYLE)}
+                    >
+                        <Ban size={15} aria-hidden="true" />
+                        <small>Default</small>
+                    </button>
                     {STYLES.map(([id, label]) => (
                         <button
                             key={id}
                             type="button"
                             className={`meme-style-choice effect-${id}`}
-                            aria-pressed={!!layer && layer.style === id}
+                            aria-pressed={id !== DEFAULT_STYLE && !!layer && layer.style === id}
                             disabled={disabled}
-                            onClick={() => onChange("style", id)}
+                            onClick={() => update("style", id)}
                         >
                             <span style={{
                                 fontFamily: `Poppins`,
@@ -52,13 +71,23 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
             <section>
                 <div className="field-head"><span className="lbl">Font</span></div>
                 <div className="meme-font-grid">
+                    <button
+                        type="button"
+                        className="meme-default-choice"
+                        aria-pressed={!!layer && layer.font === DEFAULT_FONT}
+                        disabled={disabled}
+                        onClick={() => updateFont(DEFAULT_FONT)}
+                    >
+                        <Ban size={15} aria-hidden="true" />
+                        <small>Default</small>
+                    </button>
                     {FONTS.map(([font, weight]) => (
                         <button
                             key={font}
                             type="button"
-                            aria-pressed={!!layer && layer.font === font}
+                            aria-pressed={font !== DEFAULT_FONT && !!layer && layer.font === font}
                             disabled={disabled}
-                            onClick={() => onFontChange(font)}
+                            onClick={() => updateFont(font)}
                         >
                             <span style={{ fontFamily: `'${font}', Impact, sans-serif`, fontWeight: weight }}>Aa</span>
                             <small>{font}</small>
@@ -68,23 +97,42 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
             </section>
 
             <div className="meme-color-grid">
-                {colorControl("color", "Text color", "#ffffff")}
-                {colorControl("glow", "Glow color", "#06b6d4")}
+                {colorControl("glow", "Effect color", "#06b6d4")}
                 {colorControl("strokeColor", "Stroke color", "#000000")}
             </div>
 
             <section>
-                <div className="field-head"><span className="lbl">Glow swatches</span></div>
+                <div className="field-head"><span className="lbl">Text colors</span></div>
                 <div className="swatches">
-                    {GLOWS.map((color) => (
+                    <button
+                        type="button"
+                        className="sw !grid !place-items-center !rounded-full !border-2 !border-[var(--line-2)] !bg-[var(--panel-2)] !text-[var(--accent)] transition hover:!border-white"
+                        title="Choose custom text color"
+                        aria-label="Choose custom text color"
+                        disabled={disabled}
+                        onClick={() => pickerRef.current?.click()}
+                    >
+                        <Palette size={14} aria-hidden="true" />
+                    </button>
+                    <input
+                        ref={pickerRef}
+                        type="color"
+                        aria-label="Custom text color"
+                        value={value("color", "#ffffff")}
+                        disabled={disabled}
+                        onChange={(event) => update("color", event.target.value)}
+                        className="sr-only"
+                    />
+                    {TEXT_SWATCHES.map((color) => (
                         <button
                             key={color}
                             type="button"
-                            className="sw"
+                            className="sw aria-pressed:!border-cyan-300 aria-pressed:!ring-1 aria-pressed:!ring-cyan-300"
                             style={{ background: color }}
-                            aria-label={`Set glow color to ${color}`}
+                            aria-label={`Set text color to ${color}`}
+                            aria-pressed={!!layer && layer.color === color}
                             disabled={disabled}
-                            onClick={() => onChange("glow", color)}
+                            onClick={() => update("color", color)}
                         />
                     ))}
                 </div>
@@ -99,7 +147,7 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
                 max={20}
                 step={0.5}
                 disabled={disabled}
-                onChange={(next) => onChange("strokeWidth", next)}
+                onChange={(next) => update("strokeWidth", next)}
             />
             <Slider
                 id={`${idPrefix}-stroke-opacity`}
@@ -110,7 +158,7 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
                 max={100}
                 step={1}
                 disabled={disabled}
-                onChange={(next) => onChange("strokeOpacity", next)}
+                onChange={(next) => update("strokeOpacity", next)}
             />
             <Slider
                 id={`${idPrefix}-glow-strength`}
@@ -121,7 +169,7 @@ export default function TextAppearanceControls({ layer, onChange, onFontChange, 
                 max={100}
                 step={1}
                 disabled={disabled}
-                onChange={(next) => onChange("strength", next)}
+                onChange={(next) => update("strength", next)}
             />
         </div>
     );

@@ -38,8 +38,8 @@ export default function TemplatePage() {
     return (
         <div className="mms">
             <Navbar />
-            <main className="wrap">
-                <div className="mx-auto max-w-4xl pt-6">
+            <main>
+                <div className="pt-4">
                     <Link
                         to="/"
                         className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 transition hover:text-cyan-200"

@@ -3,8 +3,10 @@ import { DEFAULT_TEXT_POSITIONS, FONTS, TEMPLATES } from "../data/memeTemplates.
 import { encodeGIF } from "../lib/meme/gifEncoder.js";
 import { loadFont, loadTemplateImage, newLayer, renderScene } from "../lib/meme/canvasEngine.js";
 
+const LOOK_KEYS = new Set(["style", "color", "font", "glow", "strength", "strokeColor", "strokeOpacity", "strokeWidth", "highlightLast", "size"]);
+
 /** Canvas engine state and editor callbacks. UI sections consume these via props. */
-export default function useMemeEditor({ initialTemplateId } = {}) {
+export default function useMemeEditor({ initialTemplateId, startBlank = false } = {}) {
     const [, force] = useReducer((n) => n + 1, 0);
     const cvRef = useRef(null), txtRef = useRef(null), mobileTxtRef = useRef(null), fileRef = useRef(null);
     const [over, setOver] = useState(false);
@@ -20,11 +22,15 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         const S = {
             layers: [], sel: null, nextId: 1,
             fx: { brightness: 0, contrast: 0, saturation: 0, blur: 0, dim: 0, vignette: 0 },
-            bg: { kind: "tpl", id: initialTemplateId || "shadow", img: null },
+            bg: startBlank ? { kind: "blank", id: null, img: null } : { kind: "tpl", id: initialTemplateId || "shadow", img: null },
             gifW: 480, dirty: false, guides: { x: false, y: false }, showOverlay: false,
+            activeLook: startBlank ? null : (initialTemplateId || TEMPLATES[0].id),
         };
-        const first = newLayer(S, { text: TEMPLATES[0].text, ...TEMPLATES[0].look });
-        S.layers.push(first);
+        if (!startBlank) {
+            const initialTemplate = TEMPLATES.find((t) => t.id === S.bg.id) || TEMPLATES[0];
+            const first = newLayer(S, { text: initialTemplate.text, ...initialTemplate.look });
+            S.layers.push(first);
+        }
         R.current = { S, base: null, fin: null, ctx: null, raf: 0, queued: false, exporting: false, busy: false, ptrs: {}, dragging: false, lastP: null, pinch: null, fxQ: false, toastT: 0, resUrl: null, resBlob: null, lastTap: null, tapCandidate: null, baseLoadId: 0 };
     }
     const r = R.current, S = r.S;
@@ -73,10 +79,23 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         redraw();
     };
     const queueFx = () => { if (r.fxQ) return; r.fxQ = true; requestAnimationFrame(() => { r.fxQ = false; applyFx(); }); };
+    const onFxChange = (k, v) => { S.fx[k] = v; sync(); queueFx(); };
+    const onResetFx = () => {
+        Object.keys(S.fx).forEach((k) => { S.fx[k] = 0; });
+        sync(); applyFx();
+    };
     const rebuildBase = async () => {
         const loadId = ++r.baseLoadId;
         setCanvasLoading(true);
         let w, h;
+        if (S.bg.kind === "blank") {
+            w = 1024; h = 576;
+            r.base.width = w; r.base.height = h;
+            r.base.getContext("2d").clearRect(0, 0, w, h);
+            applyFx();
+            if (loadId === r.baseLoadId) setCanvasLoading(false);
+            return;
+        }
         if (S.bg.kind === "img" && S.bg.img) {
             const im = S.bg.img, sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
             w = Math.max(2, Math.round(im.naturalWidth * sc)); h = Math.max(2, Math.round(im.naturalHeight * sc));
@@ -157,7 +176,14 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
     };
 
     /* ----- layers ----- */
-    const setL = (k, v) => { const l = cur(); if (l) { l[k] = v; sync(); } };
+    const ensureTarget = () => {
+        if (!cur() && S.layers.length) { S.sel = S.layers[0].id; S.showOverlay = true; }
+        return cur();
+    };
+    const setL = (k, v) => {
+        const l = ensureTarget();
+        if (l) { l[k] = v; if (LOOK_KEYS.has(k)) S.activeLook = null; sync(); }
+    };
     const selectLayer = (id) => { S.sel = id; S.showOverlay = !!id; sync(); };
     const resizeSelected = (factor, baseSize) => {
         const c = cur(); if (!c) return;
@@ -171,42 +197,38 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         editor.setSelectionRange(editor.value.length, editor.value.length);
     };
     const addLayer = () => {
-        const c = cur();
-        const template = TEMPLATES.find((t) => t.id === S.bg.id);
-        const inheritedStyle = c
-            ? {
-                font: c.font, size: c.size, color: c.color, glow: c.glow, strength: c.strength,
-                style: c.style, opacity: c.opacity, spacing: c.spacing, allCaps: c.allCaps,
-                strokeColor: c.strokeColor, strokeOpacity: c.strokeOpacity, strokeWidth: c.strokeWidth,
-                shrinkAbove: c.shrinkAbove, highlightLast: c.highlightLast, fit: c.fit,
-            }
-            : template
-                ? {
-                    ...template.look, size: template.size ?? 14, align: template.textAlignment,
-                    allCaps: template.allCaps, shrinkAbove: template.shrinkAbove,
-                }
-                : {};
-        const l = newLayer(S, { ...inheritedStyle, text: "NEW TEXT", x: .5, y: .5, rot: 0, align: "center" });
-        S.layers.push(l); S.sel = l.id; S.showOverlay = true; S.dirty = true; sync();
+        /* New text always starts with the default look, default font and unchecked text options. */
+        const l = newLayer(S, {
+            text: "New text",
+            style: "plain", font: "Inter", color: "#ffffff", glow: "#06b6d4", strength: 80,
+            strokeColor: "#000000", strokeOpacity: 100, strokeWidth: 0,
+            size: 14, opacity: 100, spacing: 0, rot: 0, align: "center", x: .5, y: .5,
+            allCaps: false, shrinkAbove: false, fit: false, highlightLast: null,
+        });
+        S.layers.push(l); S.sel = l.id; S.showOverlay = true; S.dirty = true; S.activeLook = null; sync();
         loadFont(l.font, redraw);
         setTimeout(() => {
             const ed = window.matchMedia("(max-width: 680px)").matches ? mobileTxtRef.current : txtRef.current;
             if (ed) { ed.focus(); ed.select(); }
         }, 0);
     };
-    const deleteLayer = () => {
-        const c = cur(); if (!c) return;
-        S.layers = S.layers.filter((x) => x !== c);
-        S.sel = S.layers.length ? S.layers[S.layers.length - 1].id : null; S.showOverlay = !!S.sel; sync();
+    const deleteLayer = (id) => {
+        const target = id != null ? S.layers.find((l) => l.id === id) : cur();
+        if (!target) return;
+        S.layers = S.layers.filter((x) => x !== target);
+        if (S.sel === target.id) {
+            const next = S.layers.length ? S.layers[S.layers.length - 1] : null;
+            S.sel = next ? next.id : null; S.showOverlay = !!next;
+        }
+        sync();
     };
-    const duplicate = () => { const c = cur(); if (!c) return; const d = newLayer(S, c); d.y = Math.min(.95, c.y + .08); d.x = Math.min(.95, c.x + .02); S.layers.push(d); S.sel = d.id; S.showOverlay = true; sync(); };
     const place = (p) => {
-        const c = cur(); if (!c) return;
+        const c = ensureTarget(); if (!c) return;
         if (p === "top") c.y = .14; else if (p === "middle") c.y = .5; else if (p === "bottom") c.y = .84; else c.x = .5;
         sync();
     };
     const resetPosition = () => {
-        const c = cur(); if (!c) return;
+        const c = ensureTarget(); if (!c) return;
         const index = S.layers.indexOf(c);
         const template = TEMPLATES.find((t) => t.id === S.bg.id);
         const positions = template && template.textPositions;
@@ -214,7 +236,12 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         c.x = position.x; c.y = position.y; c.rot = 0;
         sync();
     };
-    const applyLook = (look) => { const c = cur(); if (!c) return; for (const k in look) c[k] = look[k]; loadFont(c.font, redraw); sync(); };
+    const applyLook = (look, lookId = null) => {
+        const c = ensureTarget(); if (!c) return;
+        for (const k in look) c[k] = look[k];
+        S.activeLook = lookId;
+        loadFont(c.font, redraw); sync();
+    };
 
     /* ----- templates ----- */
     const pickTemplate = (t) => {
@@ -232,6 +259,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
                 color: typeof entry === "string" ? t.look.color : (entry.color ?? t.look.color),
                 allCaps: settings.allCaps ?? t.allCaps,
                 shrinkAbove: settings.shrinkAbove ?? t.shrinkAbove,
+                fit: settings.fit ?? t.fit ?? true,
                 align: settings.align ?? t.textAlignment,
                 x: typeof entry === "string" ? position.x : (entry.x ?? position.x),
                 y: typeof entry === "string" ? position.y : (entry.y ?? position.y),
@@ -242,6 +270,7 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         S.sel = null;
         S.showOverlay = false;
         S.dirty = false;
+        S.activeLook = TEMPLATES.some((x) => x.id === t.id) ? t.id : null;
         rebuildBase(); force();
     };
     const loadImageFile = (file) => {
@@ -353,14 +382,25 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
             for (let i = 0; i < items.length; i++) if (items[i].type.indexOf("image") === 0) { loadImageFile(items[i].getAsFile()); e.preventDefault(); break; }
         };
         const onEsc = (e) => { if (e.key === "Escape" && r.resUrl) closeResult(); };
+        /* Clicking anywhere outside the canvas and editor controls clears selection. */
+        const onOutsideDown = (e) => {
+            const t = e.target;
+            if (!(t instanceof Element)) return;
+            if (t.closest("canvas.cv, .selection-controls, .panel, .modal, input, textarea, button, select, a, label")) return;
+            if (S.sel !== null || S.showOverlay) {
+                S.sel = null; S.showOverlay = false; S.guides = { x: false, y: false }; sync();
+            }
+        };
         document.addEventListener("visibilitychange", onVis);
         document.addEventListener("paste", onPaste);
         document.addEventListener("keydown", onEsc);
+        document.addEventListener("pointerdown", onOutsideDown);
         return () => {
             cancelAnimationFrame(r.raf); r.queued = false;
             document.removeEventListener("visibilitychange", onVis);
             document.removeEventListener("paste", onPaste);
             document.removeEventListener("keydown", onEsc);
+            document.removeEventListener("pointerdown", onOutsideDown);
             clearTimeout(r.toastT);
             if (r.resUrl) URL.revokeObjectURL(r.resUrl);
         };
@@ -377,8 +417,8 @@ export default function useMemeEditor({ initialTemplateId } = {}) {
         cvRef, txtRef, mobileTxtRef, fileRef, S, L, dis, cur, over, dropProps,
         canvasLoading, prog, result, closeResult, openResult, toastMsg, toastOn,
         stillBlob, saveBlob, copyBlob, makeGIF,
-        sync, redraw, force, applyFx, queueFx,
-        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
+        sync, redraw, force, applyFx, queueFx, onFxChange, onResetFx,
+        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, place, resetPosition, applyLook,
         pickTemplate, loadImageFile, onDown, onMove, onUp,
     };
 }

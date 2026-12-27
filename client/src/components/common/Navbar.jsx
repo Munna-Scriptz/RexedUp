@@ -7,7 +7,7 @@ const Navbar = () => {
 
     return (
         <header className="sticky top-0 z-30 -mx-4 border-b border-white/10 bg-[#05080e]/85 px-4 py-3 backdrop-blur-xl">
-            <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
+            <div className="flex w-full items-center justify-between gap-3">
 
                 <Link to={"/"}>
                     <img src={logo} className="md:w-44 w-30" alt="Logo" />
@@ -21,7 +21,7 @@ const Navbar = () => {
                             className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-3 text-xs font-bold text-slate-950 shadow-lg shadow-blue-500/15 transition hover:brightness-110 active:scale-[.98] sm:h-10 sm:px-4 sm:text-sm"
                         >
                             <Upload size={16} aria-hidden="true" />
-                            <span className="hidden sm:inline">Publish meme</span>
+                            <span>Publish meme</span>
                         </Link>
                     </div>
                 )}

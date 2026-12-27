@@ -2,37 +2,32 @@ import React from "react";
 import {
     AlignLeft, AlignCenter, AlignRight, AlignVerticalJustifyStart,
     AlignVerticalJustifyEnd, AlignHorizontalJustifyCenter, CaseUpper,
-    ArrowUpToLine, Maximize2, Copy, Trash2,
+    ArrowUpToLine, Maximize2,
 } from "lucide-react";
 import { PHRASES } from "../../data/memeTemplates.js";
 import { Slider } from "./EditorPrimitives.jsx";
 import LayerChips from "./LayerChips.jsx";
 
 export default function TextTabPane({
-    S, L, dis, txtRef, onAddLayer, onSelectLayer, onDuplicate, onDeleteLayer,
+    S, L, txtRef, onAddLayer, onSelectLayer, onDeleteLayer,
     onSelectFirstText, onSetL, onPlace, onTextChange,
 }) {
+    /* Controls stay enabled whenever at least one text layer exists; using one auto-selects it. */
+    const dis = S.layers.length === 0;
+    const active = L || S.layers[S.layers.length - 1] || null;
     return (
         <div className="tabpane" id="mms-pane-text" role="tabpanel" aria-labelledby="mms-tab-text">
             <div>
                 <div className="field-head"><span className="lbl">Text layers</span>
                     <button className="btn sm" type="button" onClick={onAddLayer}>+ Add text</button></div>
-                <LayerChips layers={S.layers} selectedId={S.sel} onSelect={onSelectLayer} />
-                <div className="row" style={{ marginTop: 8 }}>
-                    <button className="btn sm flex items-center justify-center gap-2" type="button" disabled={dis} onClick={onDuplicate}>
-                        <Copy size={15} />Duplicate
-                    </button>
-                    <button className="btn sm danger flex items-center justify-center gap-2" type="button" disabled={dis} onClick={onDeleteLayer}>
-                        <Trash2 size={15} />Delete
-                    </button>
-                </div>
+                <LayerChips layers={S.layers} selectedId={S.sel} onSelect={onSelectLayer} onRemove={onDeleteLayer} />
             </div>
 
             <div>
                 <div className="field-head"><label className="lbl" htmlFor="txt">Text content</label><span className="lbl nocase">One line per row</span></div>
                 <textarea id="txt" ref={txtRef} rows={3} placeholder="Type your meme text"
                     onPointerDown={onSelectFirstText} onFocus={onSelectFirstText}
-                    value={L ? L.text : ""} onChange={onTextChange} />
+                    value={active ? active.text : ""} onChange={onTextChange} />
                 <div className="row" style={{ marginTop: 8 }}>
                     {PHRASES.map((t) => (
                         <button key={t} className="chip" type="button" onClick={() => { onSelectFirstText(); onTextChange({ target: { value: t } }); }}>{t}</button>
@@ -41,11 +36,11 @@ export default function TextTabPane({
             </div>
 
             <div className="sliders">
-                <Slider id="size" label="Size" val={L ? L.size : 0} unit="%" min={3} max={40} step={0.5} disabled={dis} onChange={(v) => onSetL("size", v)} />
-                <Slider id="rot" label="Rotation" val={L ? L.rot : 0} unit="°" min={-180} max={180} step={1} disabled={dis} onChange={(v) => onSetL("rot", v)} />
-                <Slider id="opacity" label="Opacity" val={L ? L.opacity : 0} unit="%" min={5} max={100} step={1} disabled={dis} onChange={(v) => onSetL("opacity", v)} />
-                <Slider id="spacing" label="Letter spacing" val={L ? L.spacing : 0} min={-5} max={40} step={1} disabled={dis} onChange={(v) => onSetL("spacing", v)} />
-                <Slider id="stroke-width-text" label="Stroke width" val={L ? (L.strokeWidth ?? 0) : 0} unit="%" min={0} max={20} step={0.5} disabled={dis} onChange={(v) => onSetL("strokeWidth", v)} />
+                <Slider id="size" label="Size" val={active ? active.size : 0} unit="%" min={3} max={40} step={0.5} disabled={dis} onChange={(v) => onSetL("size", v)} />
+                <Slider id="rot" label="Rotation" val={active ? active.rot : 0} unit="°" min={-180} max={180} step={1} disabled={dis} onChange={(v) => onSetL("rot", v)} />
+                <Slider id="opacity" label="Opacity" val={active ? active.opacity : 0} unit="%" min={5} max={100} step={1} disabled={dis} onChange={(v) => onSetL("opacity", v)} />
+                <Slider id="spacing" label="Letter spacing" val={active ? active.spacing : 0} min={-5} max={40} step={1} disabled={dis} onChange={(v) => onSetL("spacing", v)} />
+                <Slider id="stroke-width-text" label="Stroke width" val={active ? (active.strokeWidth ?? 0) : 0} unit="%" min={0} max={20} step={0.5} disabled={dis} onChange={(v) => onSetL("strokeWidth", v)} />
             </div>
 
             <div>
@@ -57,7 +52,7 @@ export default function TextTabPane({
                         { id: "right", label: "Right", Icon: AlignRight },
                     ].map(({ id, label, Icon }) => (
                         <button key={id} className="chip flex items-center justify-center gap-2" type="button"
-                            aria-label={label} title={label} aria-pressed={!!L && (L.align || "left") === id}
+                            disabled={dis} aria-label={label} title={label} aria-pressed={!!active && (active.align || "left") === id}
                             onClick={() => onSetL("align", id)}>
                             <Icon size={16} strokeWidth={1.8} /><span>{label}</span>
                         </button>
@@ -68,13 +63,13 @@ export default function TextTabPane({
             <div>
                 <div className="field-head"><span className="lbl">Place</span></div>
                 <div className="row">
-                    <button className="chip flex items-center justify-center gap-2" type="button" onClick={() => onPlace("top")}>
+                    <button className="chip flex items-center justify-center gap-2" type="button" disabled={dis} onClick={() => onPlace("top")}>
                         <AlignVerticalJustifyStart size={16} />Top
                     </button>
-                    <button className="chip flex items-center justify-center gap-2" type="button" onClick={() => onPlace("bottom")}>
+                    <button className="chip flex items-center justify-center gap-2" type="button" disabled={dis} onClick={() => onPlace("bottom")}>
                         <AlignVerticalJustifyEnd size={16} />Bottom
                     </button>
-                    <button className="chip flex items-center justify-center gap-2" type="button" onClick={() => onPlace("center")}>
+                    <button className="chip flex items-center justify-center gap-2" type="button" disabled={dis} onClick={() => onPlace("center")}>
                         <AlignHorizontalJustifyCenter size={16} />Center horizontally
                     </button>
                 </div>
@@ -91,7 +86,7 @@ export default function TextTabPane({
                         <span className="flex items-center gap-2">
                             <Icon size={16} strokeWidth={1.8} />{label}
                         </span>
-                        <input type="checkbox" checked={L ? !!L[k] : false} disabled={dis}
+                        <input type="checkbox" checked={active ? !!active[k] : false} disabled={dis}
                             onChange={(e) => onSetL(k, e.target.checked)} />
                     </label>
                 ))}

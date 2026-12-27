@@ -28,7 +28,10 @@ export const STYLES = [
     ["retro", "Retro Arcade"], ["sticker", "Sticker"], ["outline", "Outline"],
 ];
 export const PHRASES = ["HELL YEAH", "sybau", "Did you say potential", "wtf...\nis this?", "Nah, I'd win", "BRUH", "Absolute Cinema 🖐️🗿🤚", "With this treasure...", "What a\n larp"];
-export const GLOWS = ["#06b6d4", "#38bdf8", "#3b82f6", "#a855f7", "#ff2d95", "#ff4d4d", "#ffb020", "#a3e635", "#ffffff"];
+export const TEXT_SWATCHES = [
+    "#ffffff", "#000000", "#ef4444", "#22c55e", "#3b82f6", "#facc15",
+    "#f97316", "#a855f7", "#ec4899", "#06b6d4", "#84cc16", "#94a3b8",
+];
 export const DEFAULT_TEXT_POSITIONS = [{ x: .05, y: .18 }];
 export const WATERMARK_ENABLED = true;
 export const WATERMARK_TEXT = "RexedUp";

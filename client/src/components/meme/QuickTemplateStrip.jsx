@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Thumb } from "./EditorPrimitives.jsx";
-import { getTemplateSlug, templatePath } from "../../lib/seo/seoMeta";
 
 /** Shared 10-template horizontal scroll strip + 11th "View more" arrow tile. */
 export default function QuickTemplateStrip({ templates, bg, onPickTemplate, onOpenPicker }) {
@@ -36,14 +34,6 @@ export default function QuickTemplateStrip({ templates, bg, onPickTemplate, onOp
                         <Thumb t={t} />
                         <span>{t.name}</span>
                     </button>
-                    <Link
-                        className="tpl-seo-link"
-                        to={templatePath(getTemplateSlug(t))}
-                        title={`${t.name} template page`}
-                        aria-label={`Open ${t.name} template page`}
-                    >
-                        ↗
-                    </Link>
                 </div>
             ))}
             <div className="tpl-item" role="listitem">

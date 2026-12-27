@@ -12,13 +12,24 @@ const TABS = [
 ];
 
 export default function EditorPanel({
-    tab, setTab, onTabKey,
+    tab, setTab,
     templates, totalCount, search, onSearch, bg, onPickTemplate, onOpenPicker,
-    S, L, dis, over, dropProps, txtRef, fileRef,
-    onTextChange, onAddLayer, onSelectLayer, onDuplicate, onDeleteLayer,
+    S, L, dis, over, dropProps, txtRef,
+    onTextChange, onAddLayer, onSelectLayer, onDeleteLayer,
     onSelectFirstText, onSetL, onPlace, onApplyLook, onFontChange,
-    onChooseFile, onLoadImageFile, onResetFx, onFxChange,
+    onChooseFile, onResetFx, onFxChange, showTemplates = true,
 }) {
+    const onTabKey = (e, i) => {
+        const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (n) {
+            const nx = TABS[(i + n + TABS.length) % TABS.length][0];
+            setTab(nx);
+            document.getElementById("mms-tab-" + nx)?.focus();
+        }
+    };
+
+    const activeLayer = L || (S.layers.length ? S.layers[S.layers.length - 1] : null);
+
     return (
         <aside className="card panel" aria-label="Controls">
             <div className="tabs" role="tablist" aria-label="Editor sections">
@@ -41,7 +52,7 @@ export default function EditorPanel({
                 ))}
             </div>
 
-            {tab === "text" && (
+            {showTemplates && tab === "text" && (
                 <TemplateStrip
                     templates={templates}
                     totalCount={totalCount}
@@ -57,17 +68,21 @@ export default function EditorPanel({
                 <TextTabPane
                     S={S} L={L} dis={dis} txtRef={txtRef}
                     onAddLayer={onAddLayer} onSelectLayer={onSelectLayer}
-                    onDuplicate={onDuplicate} onDeleteLayer={onDeleteLayer}
+                    onDeleteLayer={onDeleteLayer}
                     onSelectFirstText={onSelectFirstText} onSetL={onSetL} onPlace={onPlace} onTextChange={onTextChange}
                 />
             )}
             {tab === "style" && (
-                <StyleTabPane L={L} onApplyLook={onApplyLook} onSetL={onSetL} onFontChange={onFontChange} />
+                <StyleTabPane
+                    L={activeLayer} hasLayers={S.layers.length > 0} activeLookId={S.activeLook}
+                    onApplyLook={onApplyLook} onSetL={onSetL} onFontChange={onFontChange}
+                    onSelectFirstText={onSelectFirstText}
+                />
             )}
             {tab === "image" && (
                 <ImageTabPane
-                    S={S} over={over} dropProps={dropProps} fileRef={fileRef}
-                    onChooseFile={onChooseFile} onLoadImageFile={onLoadImageFile}
+                    S={S} over={over} dropProps={dropProps}
+                    onChooseFile={onChooseFile}
                     onResetFx={onResetFx} onFxChange={onFxChange}
                 />
             )}

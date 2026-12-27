@@ -6,7 +6,7 @@ export function newLayer(S, over) {
     const template = S.bg && TEMPLATES.find((t) => t.id === S.bg.id);
     const positions = template && template.textPositions;
     const position = (positions && positions[S.layers.length]) || DEFAULT_TEXT_POSITIONS[S.layers.length % DEFAULT_TEXT_POSITIONS.length];
-    const L = { id: S.nextId++, text: "HELL YEAH", font: "Anton", size: template ? template.size ?? 14 : 14, color: "#ffffff", glow: "#06b6d4", strength: 80, strokeColor: "#000000", strokeOpacity: 100, strokeWidth: template ? template.strokeWidth : 0, style: "glow", align: template ? template.textAlignment : "left", x: position.x, y: position.y, rot: 0, opacity: 100, spacing: 0, allCaps: template ? template.allCaps : true, shrinkAbove: template ? template.shrinkAbove : true, highlightLast: null, fit: true, _b: null };
+    const L = { id: S.nextId++, text: "HELL YEAH", font: "Inter", size: template ? template.size ?? 14 : 14, color: "#ffffff", glow: "#06b6d4", strength: 80, strokeColor: "#000000", strokeOpacity: 100, strokeWidth: template ? template.strokeWidth : 0, style: "glow", align: template ? template.textAlignment : "left", x: position.x, y: position.y, rot: 0, opacity: 100, spacing: 0, allCaps: template ? template.allCaps : true, shrinkAbove: template ? template.shrinkAbove : true, highlightLast: null, fit: true, _b: null };
     for (const k in over) L[k] = over[k];
     return L;
 }
@@ -232,8 +232,6 @@ function drawOverlay(c, W, H, S) {
     c.save(); c.translate(b.cx, b.cy); c.rotate(b.rot * Math.PI / 180);
     c.setLineDash([6 * u, 5 * u]); c.lineWidth = 1.6 * u; c.strokeStyle = "rgba(56,214,255,.95)";
     c.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); c.setLineDash([]);
-    c.fillStyle = "#38d6ff";
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((p) => { c.fillRect(p[0] * b.w / 2 - 3.5 * u, p[1] * b.h / 2 - 3.5 * u, 7 * u, 7 * u); });
     c.restore();
     if (S.guides.x || S.guides.y) {
         c.save(); c.strokeStyle = "rgba(255,45,149,.9)"; c.lineWidth = 1.4 * u; c.setLineDash([8 * u, 6 * u]);

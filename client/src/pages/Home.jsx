@@ -15,8 +15,6 @@ import useSeoMeta from "../hooks/useSeoMeta";
 import { HOME_META } from "../lib/seo/seoMeta";
 import "../styles/memeEditor.css";
 
-const TAB_IDS = ["text", "style", "image"];
-
 export default function Home() {
     useSeoMeta(HOME_META);
 
@@ -29,8 +27,8 @@ export default function Home() {
         cvRef, txtRef, mobileTxtRef, fileRef, S, L, dis, cur, over, dropProps,
         canvasLoading, prog, result, closeResult, openResult, toastMsg, toastOn,
         stillBlob, saveBlob, copyBlob, makeGIF,
-        sync, redraw, applyFx, queueFx,
-        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, duplicate, place, resetPosition, applyLook,
+        sync, onFxChange, onResetFx,
+        setL, selectLayer, resizeSelected, focusTextEditor, addLayer, deleteLayer, place, resetPosition, applyLook,
         pickTemplate, loadImageFile, onDown, onMove, onUp,
     } = editor;
 
@@ -47,48 +45,38 @@ export default function Home() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [templateParam, dbLoading, allTemplates]);
 
-    const onTabKey = (e, i) => {
-        const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (n) {
-            const nx = TAB_IDS[(i + n + TAB_IDS.length) % TAB_IDS.length];
-            setTab(nx);
-            document.getElementById("mms-tab-" + nx)?.focus();
-        }
-    };
-
-    const onTextChange = (e) => {
-        const c = cur();
-        if (c) { c.text = e.target.value; S.dirty = true; sync(); }
-    };
     const onSelectFirstText = () => {
         if (!S.sel && S.layers.length) selectLayer(S.layers[0].id);
     };
-    const onFontChange = (font) => {
+    const onTextChange = (e) => {
+        onSelectFirstText();
         const c = cur();
-        if (c) { c.font = font; loadFont(font, redraw); sync(); }
+        if (c) { c.text = e.target.value; S.dirty = true; sync(); }
     };
-    const onFxChange = (k, v) => { S.fx[k] = v; sync(); queueFx(); };
-    const onResetFx = () => {
-        Object.keys(S.fx).forEach((k) => { S.fx[k] = 0; });
-        sync(); applyFx();
+    const onFontChange = (font) => {
+        setL("font", font);
+        loadFont(font, redraw);
     };
-
     return (
         <div className="mms">
             <Navbar />
 
-            <main className="wrap">
+            <main>
                 <div className="app">
                     <CanvasStage
                         cvRef={cvRef}
                         mobileTxtRef={mobileTxtRef}
+                        fileRef={fileRef}
                         dropProps={dropProps}
                         canvasLoading={canvasLoading}
                         onDown={onDown}
                         onMove={onMove}
                         onUp={onUp}
+                        onChooseFile={() => fileRef.current && fileRef.current.click()}
+                        onLoadImageFile={loadImageFile}
                         S={S}
                         L={L}
+                        activeLayer={L || S.layers[S.layers.length - 1] || null}
                         onTextChange={onTextChange}
                         selectLayer={selectLayer}
                         onSelectFirstText={onSelectFirstText}
@@ -113,7 +101,6 @@ export default function Home() {
                     <EditorPanel
                         tab={tab}
                         setTab={setTab}
-                        onTabKey={onTabKey}
                         templates={builtinTemplates}
                         totalCount={builtinTemplates.length}
                         search={search}
@@ -127,19 +114,16 @@ export default function Home() {
                         over={over}
                         dropProps={dropProps}
                         txtRef={txtRef}
-                        fileRef={fileRef}
                         onTextChange={onTextChange}
                         onSelectFirstText={onSelectFirstText}
                         onAddLayer={addLayer}
                         onSelectLayer={selectLayer}
-                        onDuplicate={duplicate}
                         onDeleteLayer={deleteLayer}
                         onSetL={setL}
                         onPlace={place}
                         onApplyLook={applyLook}
                         onFontChange={onFontChange}
                         onChooseFile={() => fileRef.current && fileRef.current.click()}
-                        onLoadImageFile={loadImageFile}
                         onResetFx={onResetFx}
                         onFxChange={onFxChange}
                     />

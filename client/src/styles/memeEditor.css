@@ -59,8 +59,9 @@
   .admin-editor-tabs button:hover { color: var(--fg); }
   .admin-editor-tabs button[aria-selected=true] { background: var(--panel-2); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line-2); }
   .text-appearance-controls { display: flex; flex-direction: column; gap: 16px; }
-  .meme-style-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-height: 210px; overflow-y: auto; padding: 1px; scrollbar-width: thin; }
-  .meme-style-choice { display: flex; min-width: 0; min-height: 62px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); transition: border-color .15s, background .15s; }
+  .meme-style-grid, .meme-font-grid { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 6px; scrollbar-width: thin; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  .meme-style-grid > *, .meme-font-grid > * { scroll-snap-align: start; }
+  .meme-style-choice { display: flex; flex: 0 0 calc((100% - 18px) / 4); min-width: 0; min-height: 62px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); transition: border-color .15s, background .15s; }
   .meme-style-choice:hover:not(:disabled) { border-color: var(--line-2); background: var(--panel-2); }
   .meme-style-choice[aria-pressed=true] { border-color: rgba(56,214,255,.6); background: rgba(56,214,255,.07); box-shadow: 0 0 0 1px rgba(56,214,255,.12); }
   .meme-style-choice > span { font-size: 22px; font-weight: 900; line-height: 1; }
@@ -69,8 +70,8 @@
   .meme-style-choice.effect-glitch > span { text-shadow: -2px 0 #ff2a6d, 2px 0 #38d6ff !important; }
   .meme-style-choice small { color: var(--muted); font-size: 10px; }
   .meme-style-choice:disabled, .meme-font-grid button:disabled { cursor: not-allowed; opacity: .55; }
-  .meme-font-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 230px; overflow-y: auto; padding: 1px; scrollbar-width: thin; }
-  .meme-font-grid button { display: flex; min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+  .meme-font-grid button { display: flex; flex: 0 0 calc((100% - 12px) / 3); min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+  .meme-font-grid .meme-default-choice { flex: 0 0 100%; align-self: stretch; min-height: 58px; }
   .meme-font-grid button:hover:not(:disabled) { border-color: var(--line-2); background: var(--panel-2); }
   .meme-font-grid button[aria-pressed=true] { border-color: rgba(56,214,255,.6); background: rgba(56,214,255,.07); }
   .meme-font-grid button span { color: var(--fg); font-size: 21px; line-height: 1; }
@@ -170,9 +171,9 @@
   .strip .tpl-item { flex: none; width: 104px; scroll-snap-align: start; position: relative; }
   .strip .tpl { width: 100%; }
   .strip .empty { grid-column: auto; }
-  .tpl-seo-link { position: absolute; top: 5px; right: 5px; z-index: 2; display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--line-2); border-radius: 7px; background: rgba(5,8,14,.82); color: var(--accent); font-size: 12px; line-height: 1; text-decoration: none; opacity: 0; transition: opacity .15s, border-color .15s; }
-  .tpl-seo-link:hover { border-color: var(--accent); opacity: 1 !important; }
-  .tpl-item:hover .tpl-seo-link, .tpl-item:focus-within .tpl-seo-link, .template-modal-item:hover .tpl-seo-link, .template-modal-item:focus-within .tpl-seo-link { opacity: 1; }
+  .tpl-seo-link { position: absolute; top: 5px; right: 5px; z-index: 2; display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--line-2); border-radius: 7px; background: rgba(5,8,14,.88); color: var(--accent); font-size: 12px; line-height: 1; text-decoration: none; opacity: 1; transition: opacity .15s, border-color .15s; }
+  .tpl-seo-link:hover { border-color: var(--accent); background: rgba(5,8,14,.98); }
+  .tpl-seo-link svg { width: 13px; height: 13px; }
 
   .tabpane { padding: 16px; display: flex; flex-direction: column; gap: 18px; }
   .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -271,8 +272,9 @@
     .admin-uploader-grid { gap: 12px; margin-top: 10px; }
     .admin-canvas-wrap { min-height: 220px; }
     .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .fontgrid, .meme-font-grid { grid-template-columns: repeat(2, 1fr); }
-    .meme-style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fontgrid { grid-template-columns: repeat(2, 1fr); }
+    .meme-font-grid button { flex-basis: calc((100% - 6px) / 2); }
+    .meme-style-choice { flex-basis: calc((100% - 12px) / 3); }
   }
   @media (max-width: 680px) {
     .admin-upload-head { gap: 14px; margin-top: 12px; padding: 14px; }
