@@ -283,7 +283,25 @@ export const PUBLISH_META = {
     robots: "noindex, follow",
 };
 
-/* ---------- lightweight build-time prerender HTML ---------- */
+/* ---------- lightweight build-time prerender HTML (noscript fallback only) ----------
+   Never render raw text into #root for JS-enabled visitors: before React mounts it would
+   paint unstyled text on screen. Keep SEO in <head> + sitemap.xml, and place readable
+   fallback markup inside <noscript> for no-JS clients. */
+
+const NOSCRIPT_STYLE = `<style>
+.no-js-seo{max-width:960px;margin:0 auto;padding:32px 20px 48px;color:#e8f0fa;font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.no-js-seo h1{font-size:28px;font-weight:700;line-height:1.25;margin:0 0 12px}
+.no-js-seo h2{font-size:19px;font-weight:700;line-height:1.3;margin:26px 0 8px}
+.no-js-seo p{margin:0 0 12px;color:#b7c4d6}
+.no-js-seo ol,.no-js-seo ul{margin:0 0 14px;padding-left:22px}
+.no-js-seo li{margin:4px 0}
+.no-js-seo a{color:#38d6ff;text-decoration:underline}
+.no-js-seo .no-js-btn{display:inline-block;padding:10px 16px;border-radius:12px;background:#38d6ff;color:#031018;font-weight:700;text-decoration:none;margin:6px 0 12px}
+.no-js-seo img{display:block;max-width:100%;height:auto;border-radius:12px;margin:14px 0}
+.no-js-seo details{margin:0 0 10px;padding:10px 14px;border:1px solid #1b2638;border-radius:10px;background:#0b111b}
+.no-js-seo summary{cursor:pointer;font-weight:600}
+.no-js-seo details p{margin:8px 0 0}
+</style>`;
 
 export function renderHomeSeoHtml(templates) {
     const links = templates
@@ -295,13 +313,13 @@ export function renderHomeSeoHtml(templates) {
     const faq = HOME_SEO.faq
         .map((item) => `<details><summary>${escapeHtml(item.q)}</summary><p>${escapeHtml(item.a)}</p></details>`)
         .join("");
-    return `<div class="mms"><main class="wrap"><section class="seo-content">
+    return `<noscript>${NOSCRIPT_STYLE}<div class="mms"><main class="no-js-seo">
 <h1>${escapeHtml(HOME_SEO.heading)}</h1>
 <p>${escapeHtml(HOME_SEO.intro)}</p>
 <h2>How to Make a Meme</h2><ol>${steps}</ol>
 <h2>Explore Meme Templates</h2><ul>${links}</ul>
 <h2>Frequently Asked Questions</h2>${faq}
-</section></main></div>`;
+</main></div></noscript>`;
 }
 
 export function renderTemplateSeoHtml(template, related = []) {
@@ -312,15 +330,15 @@ export function renderTemplateSeoHtml(template, related = []) {
     const width = template.imageWidth ? ` width="${Number(template.imageWidth)}"` : "";
     const height = template.imageHeight ? ` height="${Number(template.imageHeight)}"` : "";
     const editHref = escapeHtml(editorPath(template.slug));
-    return `<div class="mms"><main class="wrap"><section class="seo-content">
+    return `<noscript>${NOSCRIPT_STYLE}<div class="mms"><main class="no-js-seo">
 <h1>${escapeHtml(template.name)} Meme Template</h1>
 <a class="seo-template-preview" href="${editHref}" aria-label="Edit the ${escapeHtml(template.name)} template"><img src="${escapeHtml(template.image)}" alt="${escapeHtml(template.imageAlt || `${template.name} meme template`)}"${width}${height} loading="lazy" /></a>
 <p>${escapeHtml(template.seoContent?.description || template.seoDescription || "")}</p>
 <h2>How to Use This Template</h2>
 <p>${escapeHtml(template.seoContent?.howTo || "Add your own caption in the editor, drag it into place, and download a PNG or GIF.")}</p>
-<p><a class="btn primary" href="${editHref}">Edit the ${escapeHtml(template.name)} template</a></p>
+<p><a class="no-js-btn" href="${editHref}">Edit the ${escapeHtml(template.name)} template</a></p>
 <h2>Related Meme Templates</h2><ul>${relatedLinks}</ul>
-</section></main></div>`;
+</main></div></noscript>`;
 }
 
 export function buildPrerenderDocument(baseHtml, meta, bodyHtml) {
